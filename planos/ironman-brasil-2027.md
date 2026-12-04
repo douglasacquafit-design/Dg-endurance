@@ -28,7 +28,7 @@ Por isso o plano foi recalibrado: **natação em manutenção**, mais volume de 
 
 | Dado | Valor | Leitura |
 |---|---|---|
-| Potência média / NP | **106 W / 114 W** | Com FTP de 225 W, dá **IF 0,51**: ritmo de passeio. Não bate com 27,7 km/h e 897 m de subida, que pedem algo em torno de 160-190 W para um atleta de ~70-75 kg. **O medidor provavelmente está lendo baixo** (sem zerar/calibrar, pilha fraca ou pedal de um lado só configurado errado). |
+| Potência média / NP | **106 W / 114 W** | Com FTP de 225 W, dá **IF 0,51**: ritmo de passeio. Com **94 kg**, 27,7 km/h e 897 m de subida pedem algo em torno de **180-210 W**: 106 W é fisicamente impossível. **O medidor está lendo baixo** (sem zerar/calibrar, pilha fraca ou pedal de um lado só configurado errado). |
 | Cadência média | **70 rpm** | Baixa para Ironman. Cadência baixa joga a carga no músculo e cansa as pernas para a corrida. Meta: **82-90 rpm**. |
 | Carboidrato | **110 g/h** (relato) | Alto. O Garmin registrou 1.200 kcal ingeridas (~300 g, ~47 g/h): provavelmente só não foi preenchido, mas vale conferir. |
 | Líquido | 2.250 ml em 6h19 (~355 ml/h) | O volume por hora não foi exagerado. A **fisgada na costela** combina mais com **grandes goles de uma vez + bebida muito concentrada + muito carboidrato**, somados à mudança da posição aero para a corrida. |
@@ -79,7 +79,9 @@ Na fase de construção entra o segundo duplo (quinta). Domingo sempre livre.
 | I5 VO2 / fator X | > 6 | > 106% | > 104% | | > 102% | 9 |
 
 **Distribuição alvo:** ~75-80% do tempo em I1, ~15-20% em I2-I3, < 5% em I4-I5.
-Sem lactímetro: no I3, a FC **não pode subir mais que 2-3 bpm** entre a primeira e a última repetição.
+**Sem lactímetro (o seu caso), o controle é pela FC:** no I3, corrida com teto de **FC limiar − 3 bpm** e pedal
+com teto de **FC limiar do pedal − 5 bpm**; a FC **não pode subir mais que 2-3 bpm** entre a primeira e a última
+repetição; e a respiração permite falar frases curtas.
 Se subir, a intensidade estava alta: reduza na próxima.
 
 ---
@@ -165,7 +167,7 @@ indica problema. Sem isso, o teste de FTP não vale.
 | **Qua** | 🏃 Leve | 45 min I1 + 🏊 2 km técnica | |
 | **Qui** | 🏃 **Limiar de corrida** (pista ou plano) | Aquece 15 min com 4 acelerações · **30 min no máximo constante** · solta 10 min | Pace e FC de limiar = média dos **últimos 20 min** |
 | **Sex** | 🚴 Leve | 1h30 I1 a **85-90 rpm** + 🏊 2 km | |
-| **Sáb** | 🚴 **Durabilidade** + 🏃 **transição** | 3h com FC fixa no topo do I1 (sem olhar a potência) · troca cronometrada · 20 min de corrida leve | **Desacoplamento** (quanto a potência cai para a mesma FC da 1ª para a 2ª metade). Acima de 5% = pouca resistência aeróbia. E o seu T2 de referência. |
+| **Sáb** | 🚴 **Durabilidade** + 🏃 **transição** | 3h com FC fixa no topo do I1 (sem olhar a potência) · troca cronometrada · 20 min de corrida leve · **pesar sem roupa antes e depois** (anotar o que bebeu) | **Desacoplamento** (quanto a potência cai para a mesma FC da 1ª para a 2ª metade). Acima de 5% = pouca resistência aeróbia. E o seu T2 de referência. **Taxa de suor** = (peso antes − peso depois + líquido bebido) ÷ horas. |
 
 Me mande os resultados: com eles eu fecho a tabela de zonas em watts, pace, FC e /100 m.
 Os retestes das semanas 9 e 17 usam o mesmo protocolo.
@@ -239,6 +241,45 @@ pedal + 10 min corrida + 10 min de mar · **dom prova**.
 4. **Core e respiração:** prancha lateral, dead bug e respiração diafragmática nos dias de força (seg/sex).
 5. **Cadência 85-90 rpm** no pedal para chegar à corrida com menos fadiga.
 
+### Protocolo com os seus produtos
+
+> Confira no rótulo do **Z2 Power Powder** quantos gramas tem a dose (a embalagem indica 80 g de carboidrato
+> e 750 mg de sódio). As contas abaixo usam esses valores: se for diferente, me avise.
+
+**Pedal (por hora): ~85-90 g de carboidrato, ~550-650 mg de sódio, 600-750 ml de líquido**
+- **1 garrafa de 650-700 ml com meia dose de Z2** (40 g, ~6%: abaixo do limite de 8%) → 40 g de carbo + ~375 mg de sódio.
+- **1 gel Dobro Carbs** (40 g, 180 mg de sódio) com goles de água.
+- Em horas alternadas: meia banana ou mais meio gel → média de ~85-90 g/h.
+- Logística em Floripa: leve o Z2 **pré-pesado em saquinhos de 40 g**, encha a garrafa com água nos postos
+  (a cada ~15 km) e misture. 6-7 géis Dobro no bento box.
+
+**Corrida: ~60-70 g/h**
+- **1 gel Dobro a cada 35-40 min**, sempre com 2-3 goles de água no posto.
+- Coca dos postos a partir do km 25-30, se precisar. Banana e paçoquita só se testadas nos treinos.
+
+**Eletrólitos sem carboidrato (LMNT, Track, LIQUIDZ):** **não somar com o Z2.** Um sachê de LMNT tem 1.000 mg
+de sódio: junto com o Z2 a bebida fica salgada demais, e isso também dá estômago pesado e fisgada.
+Use-os em treinos curtos/no rolo, nos dias de muito calor, ou se o teste de suor mostrar perda alta.
+O LIQUIDZ é o patrocinador da prova: experimente o **LIQUIDZ Sports Drink** em treino, para ter um plano B nos postos.
+
+**Café da manhã da prova (3 h antes):** ~150-180 g de carboidrato, pouca fibra e gordura
+(ex.: pão branco com mel/geleia, banana, tapioca) + 500 ml de líquido. 1 gel Dobro 15 min antes da largada.
+
+**No treino:** é exatamente este protocolo em todo longão de sábado, começando com 60 g/h na semana 5
+(meia dose de Z2 + meio gel) e chegando a 90 g/h na semana 13.
+
+---
+
+## 6A. Peso: 94 kg
+
+Na corrida, cada quilo a menos economiza energia e carga nas articulações. Com 94 kg:
+- **Corrida com progressão cuidadosa:** o volume semanal de corrida não sobe mais que 10% por semana,
+  com metade dos treinos leves em terra ou grama quando der. Dor em canela, tendão de Aquiles ou joelho = avisar no mesmo dia.
+- **Perda de peso, se fizer sentido para a sua composição corporal:** devagar (~0,3-0,5 kg/semana), com
+  déficit **nos dias leves**, nunca nos dias de duplo limiar nem no sábado, e **sem cortar carboidrato em
+  volta dos treinos**. Fazer isso com acompanhamento de nutricionista esportivo.
+- **No pedal você ganha:** em percurso de Floripa, mais plano, o peso pesa pouco e a potência absoluta conta mais.
+
 ---
 
 ## 7. Controle semanal (no seu próprio sistema DG Endurance)
@@ -257,9 +298,9 @@ pedal + 10 min corrida + 10 min de mar · **dom prova**.
 1. ✅ Parciais do Ironman Valdivia (recebidos).
 2. ✅ Dados do pedal em Valdivia: 106 W / NP 114 W / 70 rpm, provável erro de leitura do medidor.
 3. ✅ Nutrição: 110 g/h, fisgada na costela, sem câimbras.
-4. **Resultados da semana de testes** (seção 4A) e o **peso** atual.
-5. Que **bebida e gel** você usou em Valdivia, e em que km da corrida a fisgada começou.
-6. Se tem **lactímetro** (medidor de potência: ✅).
+4. ✅ Peso: 94 kg · ✅ sem lactímetro (controle por FC) · ✅ produtos: Z2 Power Powder, Dobro Carbs, LMNT, Track, LIQUIDZ.
+5. **Resultados da semana de testes** (seção 4A), incluindo a taxa de suor do sábado.
+6. A **dose do Z2** no rótulo (gramas de carbo e sódio por dose).
 6. Lesões ou limitações atuais.
 
 Com isso eu fecho as zonas em watts/pace/FC, a potência-alvo de prova

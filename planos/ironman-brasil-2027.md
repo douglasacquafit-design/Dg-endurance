@@ -24,6 +24,18 @@ Por isso o plano foi recalibrado: **natação em manutenção**, mais volume de 
 
 ---
 
+### Os dados do Garmin em Valdivia
+
+| Dado | Valor | Leitura |
+|---|---|---|
+| Potência média / NP | **106 W / 114 W** | Com FTP de 225 W, dá **IF 0,51**: ritmo de passeio. Não bate com 27,7 km/h e 897 m de subida, que pedem algo em torno de 160-190 W para um atleta de ~70-75 kg. **O medidor provavelmente está lendo baixo** (sem zerar/calibrar, pilha fraca ou pedal de um lado só configurado errado). |
+| Cadência média | **70 rpm** | Baixa para Ironman. Cadência baixa joga a carga no músculo e cansa as pernas para a corrida. Meta: **82-90 rpm**. |
+| Carboidrato | **110 g/h** (relato) | Alto. O Garmin registrou 1.200 kcal ingeridas (~300 g, ~47 g/h): provavelmente só não foi preenchido, mas vale conferir. |
+| Líquido | 2.250 ml em 6h19 (~355 ml/h) | O volume por hora não foi exagerado. A **fisgada na costela** combina mais com **grandes goles de uma vez + bebida muito concentrada + muito carboidrato**, somados à mudança da posição aero para a corrida. |
+| Corrida | Quebra a partir do km 5,5 | **A fisgada deve explicar boa parte da quebra.** Resolver isso pode valer mais minutos do que qualquer treino de corrida. |
+
+---
+
 ## 1. A meta: 10h55 em Florianópolis
 
 | Parcial | Valdivia | Meta Floripa | Ganho | O que isso exige |
@@ -101,7 +113,7 @@ fica na quarta, longe do longão de pedal; e o domingo livre recupera para o lim
 
 | Sem | Datas | Fase | Horas | Destaque da semana |
 |---|---|---|---|---|
-| 1 | 07/12 - 13/12 | Retomada | 10 | **Testes:** FTP (20 min), corrida 5 km ou 30 min, CSS (400 + 200 m) |
+| 1 | 07/12 - 13/12 | Retomada + **testes** | 8 | Semana de testes completa (seção 4A) |
 | 2 | 14/12 - 20/12 | Retomada | 11 | Primeiro duplo limiar (curto) |
 | 3 | 21/12 - 27/12 | Retomada | 11,5 | Natal: troque dias, não acumule |
 | 4 | 28/12 - 03/01 | Recuperação | 7 | Réveillon. Só I1 + 1 limiar |
@@ -136,6 +148,27 @@ de quarta e a corrida de segunda, nunca o duplo de terça nem o sábado.
 **Longões de pedal (sábado):** 3h (sem 5) → 4h (sem 11) → 5h (sem 15) → 5h30-6h (sem 18-22).
 Até a semana 12 em I1 puro; da 13 em diante com ritmo de prova no **final** do treino, não no começo:
 é exatamente onde você perdeu tempo em Valdivia.
+
+---
+
+## 4A. Semana 1 (07/12 a 12/12): refazer todos os testes
+
+**Antes de tudo, o medidor de potência:** troque a pilha/carregue, faça o **zero offset (calibração)**
+antes de cada treino com o pé fora do pedal e confira no Garmin se está lendo os dois lados.
+Se tiver rolo inteligente, faça 20 min gravando **rolo e medidor ao mesmo tempo**: diferença acima de 3-5%
+indica problema. Sem isso, o teste de FTP não vale.
+
+| Dia | Teste | Protocolo | O que sai dele |
+|---|---|---|---|
+| **Seg** | 🏊 **CSS** | Aquece 600 m · **400 m máximo** · 10 min solto · **200 m máximo** · solta 300 m | CSS (pace/100 m) = 200 ÷ (tempo 400 − tempo 200) × 100 |
+| **Ter** | 🚴 **FTP** (rolo ou subida constante) | Aquece 20 min com 3x1 min forte · 5 min forte · 10 min leve · **20 min no máximo constante** · solta 15 min | FTP = 95% da média dos 20 min · FC limiar do pedal = média dos últimos 10 min |
+| **Qua** | 🏃 Leve | 45 min I1 + 🏊 2 km técnica | |
+| **Qui** | 🏃 **Limiar de corrida** (pista ou plano) | Aquece 15 min com 4 acelerações · **30 min no máximo constante** · solta 10 min | Pace e FC de limiar = média dos **últimos 20 min** |
+| **Sex** | 🚴 Leve | 1h30 I1 a **85-90 rpm** + 🏊 2 km | |
+| **Sáb** | 🚴 **Durabilidade** + 🏃 **transição** | 3h com FC fixa no topo do I1 (sem olhar a potência) · troca cronometrada · 20 min de corrida leve | **Desacoplamento** (quanto a potência cai para a mesma FC da 1ª para a 2ª metade). Acima de 5% = pouca resistência aeróbia. E o seu T2 de referência. |
+
+Me mande os resultados: com eles eu fecho a tabela de zonas em watts, pace, FC e /100 m.
+Os retestes das semanas 9 e 17 usam o mesmo protocolo.
 
 ---
 
@@ -191,8 +224,20 @@ pedal + 10 min corrida + 10 min de mar · **dom prova**.
 - **Corrida:** km 1-10 a **6:00-6:05/km** mesmo se sentindo bem (em Valdivia foram 5:56 e depois a conta veio);
   km 10-30 a **5:55-6:00**; km 30+ o que sobrar. 4h12 = 5:58/km.
   Ande os 10-15 s de cada posto para beber direito. 4 voltas = 4 pulseiras.
-- **Nutrição:** pedal **80-90 g de carboidrato/h** + 500-800 ml de líquido/h + sódio; corrida 60-70 g/h.
-  Treine o intestino em todo longão a partir da semana 9.
+- **Nutrição (corrigindo Valdivia):** pedal **90 g de carboidrato/h**, não 110. Gel/barra para a
+  maior parte do carboidrato e líquido **em goles pequenos a cada 10-15 min** (500-700 ml/h, com sódio),
+  nunca grandes goles de uma vez. **Última meia hora do pedal:** só goles, sem comida sólida. Corrida:
+  60-70 g/h (gel + água, goles curtos em todo posto).
+- **Fisgada na costela:** ao primeiro sinal, reduza o pace, solte o ar com força pela boca na pisada do lado
+  oposto à dor e pressione o ponto com os dedos. Pare de beber por 1-2 postos.
+
+### Plano contra a fisgada (do treino à prova)
+1. **Treino do intestino:** em todo longão de sábado a partir da semana 5, com a mesma bebida, o mesmo gel e a
+   mesma concentração da prova. Comece em 60 g/h e suba 10 g/h a cada 2 semanas até 90 g/h (semana 13).
+2. **Concentração:** bebida de no máximo ~8% (80 g por litro); o resto do carboidrato vem de gel com água.
+3. **Transição em todo sábado:** é ali que a fisgada aparece. Anote em que km ela surge (ou não) e o que você comeu.
+4. **Core e respiração:** prancha lateral, dead bug e respiração diafragmática nos dias de força (seg/sex).
+5. **Cadência 85-90 rpm** no pedal para chegar à corrida com menos fadiga.
 
 ---
 
@@ -210,10 +255,11 @@ pedal + 10 min corrida + 10 min de mar · **dom prova**.
 ## 8. O que ainda falta para fechar as zonas
 
 1. ✅ Parciais do Ironman Valdivia (recebidos).
-2. Do pedal em Valdivia (arquivo do Garmin/Strava): **potência média e normalizada** e FC da 1ª e da 2ª metade, e o **FTP** que você tinha na época.
-3. Da corrida em Valdivia: a quebra depois do km 5 foi por **estômago/câimbra/energia** ou pernas? Quantos gramas de carboidrato por hora você comeu no pedal?
-4. **Hoje:** FTP atual, pace de limiar (ou melhor 10 km / meia recente), CSS ou tempo de 400 m, peso, FC limiar.
-5. Se tem **lactímetro** e **medidor de potência** na bike.
+2. ✅ Dados do pedal em Valdivia: 106 W / NP 114 W / 70 rpm, provável erro de leitura do medidor.
+3. ✅ Nutrição: 110 g/h, fisgada na costela, sem câimbras.
+4. **Resultados da semana de testes** (seção 4A) e o **peso** atual.
+5. Que **bebida e gel** você usou em Valdivia, e em que km da corrida a fisgada começou.
+6. Se tem **lactímetro** (medidor de potência: ✅).
 6. Lesões ou limitações atuais.
 
 Com isso eu fecho as zonas em watts/pace/FC, a potência-alvo de prova

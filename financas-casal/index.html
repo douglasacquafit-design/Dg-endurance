@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b1440">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Nós $">
+  <title>Nossas Finanças</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Cabeçalho -->
+    <header class="topo">
+      <div>
+        <p class="ola" id="ola">Olá, casal 💜</p>
+        <div class="mes-nav">
+          <button class="icone" id="mesAnt" aria-label="Mês anterior">‹</button>
+          <h1 id="mesTitulo">Mês</h1>
+          <button class="icone" id="mesProx" aria-label="Próximo mês">›</button>
+        </div>
+      </div>
+      <button class="sync" id="syncBtn" aria-label="Sincronizar" title="Sincronizar">⟳</button>
+    </header>
+
+    <!-- INÍCIO -->
+    <section class="tela ativa" id="tela-inicio">
+      <div class="cartao-saldo">
+        <p class="rotulo">Saldo do mês</p>
+        <p class="valor-grande" id="saldo">R$ 0,00</p>
+        <div class="linha-mini">
+          <div><span class="seta up">↑</span> Entradas<br><b id="receitas">R$ 0</b></div>
+          <div><span class="seta down">↓</span> Gastos<br><b id="gastos">R$ 0</b></div>
+        </div>
+        <div class="orcamento" id="orcamentoBox">
+          <div class="orc-top"><span>Orçamento</span><span id="orcTexto"></span></div>
+          <div class="barra"><div class="barra-fill" id="orcBarra"></div></div>
+        </div>
+      </div>
+
+      <div class="duo">
+        <div class="pessoa a">
+          <div class="avatar" id="avA">A</div>
+          <p class="nome" id="nomeA1">Pessoa A</p>
+          <p class="pv" id="gastoA">R$ 0</p>
+          <p class="sub">pagou no mês</p>
+        </div>
+        <div class="pessoa b">
+          <div class="avatar" id="avB">B</div>
+          <p class="nome" id="nomeB1">Pessoa B</p>
+          <p class="pv" id="gastoB">R$ 0</p>
+          <p class="sub">pagou no mês</p>
+        </div>
+      </div>
+
+      <div class="acerto" id="acerto">🤝 Tudo certo entre vocês!</div>
+
+      <div class="secao-titulo"><h2>Para onde foi</h2></div>
+      <div class="cats-rapidas" id="topCats"></div>
+
+      <div class="secao-titulo"><h2>Últimos lançamentos</h2><button class="link" data-ir="lista">ver todos</button></div>
+      <ul class="lista" id="ultimos"></ul>
+    </section>
+
+    <!-- LISTA -->
+    <section class="tela" id="tela-lista">
+      <div class="filtros" id="filtros">
+        <button class="chip ativo" data-f="todos">Todos</button>
+        <button class="chip" data-f="gasto">Gastos</button>
+        <button class="chip" data-f="receita">Entradas</button>
+        <button class="chip" data-f="a" id="fA">A</button>
+        <button class="chip" data-f="b" id="fB">B</button>
+      </div>
+      <input class="busca" id="busca" type="search" placeholder="🔎 Buscar descrição…">
+      <div id="listaCompleta"></div>
+    </section>
+
+    <!-- RELATÓRIO -->
+    <section class="tela" id="tela-relatorio">
+      <div class="cartao">
+        <h2>Gastos por categoria</h2>
+        <div class="donut-wrap">
+          <svg viewBox="0 0 42 42" class="donut" id="donut"></svg>
+          <div class="donut-centro"><span id="donutTotal">R$ 0</span><small>total</small></div>
+        </div>
+        <ul class="legenda" id="legenda"></ul>
+      </div>
+      <div class="cartao">
+        <h2>Últimos 6 meses</h2>
+        <div class="barras" id="barras6"></div>
+        <div class="leg-barras"><span><i class="q rec"></i>Entradas</span><span><i class="q gas"></i>Gastos</span></div>
+      </div>
+    </section>
+
+    <!-- AJUSTES -->
+    <section class="tela" id="tela-ajustes">
+      <div class="cartao">
+        <h2>O casal</h2>
+        <label>Nome 1 <input id="cfgA" maxlength="16" placeholder="Ex.: Douglas"></label>
+        <label>Nome 2 <input id="cfgB" maxlength="16" placeholder="Ex.: Ana"></label>
+        <label>Orçamento mensal de gastos (R$) <input id="cfgOrc" inputmode="decimal" placeholder="Ex.: 5000"></label>
+        <label>Quem está usando este celular?
+          <select id="cfgEu"><option value="a">Nome 1</option><option value="b">Nome 2</option></select>
+        </label>
+      </div>
+      <div class="cartao">
+        <h2>Sincronizar os dois celulares</h2>
+        <p class="ajuda">Cole aqui o endereço do Google Planilhas (Apps Script) — o mesmo nos dois celulares. Veja o passo a passo no README.</p>
+        <label>URL do Apps Script <input id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec"></label>
+        <label>Chave secreta do casal <input id="cfgChave" placeholder="a mesma do script"></label>
+        <p class="ajuda" id="syncStatus">Sem sincronização: dados só neste celular.</p>
+      </div>
+      <div class="cartao">
+        <h2>Dados</h2>
+        <div class="botoes">
+          <button class="btn sec" id="exportar">⬇️ Exportar backup</button>
+          <label class="btn sec">⬆️ Importar<input type="file" id="importar" accept="application/json" hidden></label>
+        </div>
+        <button class="btn perigo" id="apagarTudo">Apagar dados deste celular</button>
+      </div>
+      <button class="btn" id="salvarCfg">Salvar ajustes</button>
+    </section>
+
+    <!-- Barra inferior -->
+    <nav class="tabbar">
+      <button class="tab ativo" data-ir="inicio"><span>🏠</span>Início</button>
+      <button class="tab" data-ir="lista"><span>📋</span>Lista</button>
+      <button class="fab" id="fab" aria-label="Novo lançamento">＋</button>
+      <button class="tab" data-ir="relatorio"><span>📊</span>Relatório</button>
+      <button class="tab" data-ir="ajustes"><span>⚙️</span>Ajustes</button>
+    </nav>
+  </div>
+
+  <!-- Folha de novo lançamento -->
+  <div class="veu" id="veu"></div>
+  <div class="folha" id="folha" role="dialog" aria-modal="true" aria-labelledby="folhaTitulo">
+    <div class="pegador"></div>
+    <div class="tipo-toggle">
+      <button class="tt ativo" data-tipo="gasto">💸 Gasto</button>
+      <button class="tt" data-tipo="receita">💰 Entrada</button>
+    </div>
+    <h3 id="folhaTitulo" class="vis-oculto">Novo lançamento</h3>
+    <div class="valor-input">
+      <span>R$</span><input id="inValor" inputmode="decimal" placeholder="0,00" autocomplete="off">
+    </div>
+    <input id="inDesc" class="campo" placeholder="Descrição (ex.: mercado do mês)" maxlength="60">
+    <div class="grade-cats" id="gradeCats"></div>
+    <div class="linha-campos">
+      <div class="seg" id="segQuem">
+        <button data-q="a" class="ativo">A</button><button data-q="b">B</button>
+      </div>
+      <input id="inData" class="campo data" type="date">
+    </div>
+    <div class="seg largo" id="segDiv">
+      <button data-d="casal" class="ativo">👫 Do casal (dividir)</button><button data-d="individual">🙋 Só de quem pagou</button>
+    </div>
+    <div class="botoes">
+      <button class="btn perigo hidden" id="btnExcluir">Excluir</button>
+      <button class="btn" id="btnSalvar">Salvar</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>

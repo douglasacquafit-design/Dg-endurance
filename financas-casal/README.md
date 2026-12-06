@@ -31,8 +31,8 @@ Na primeira vez, o app abre em **Ajustes**: coloque os nomes, o orçamento mensa
 
 ## 3. Sincronizar os dois celulares (Google Planilhas)
 
-1. Crie uma planilha nova no Google Drive (ex.: "Finanças do casal").
-2. Na planilha, abra **Extensões → Apps Script**, apague o conteúdo e cole o arquivo [`apps-script/Code.gs`](apps-script/Code.gs).
+1. Abra **script.google.com** → **Novo projeto** (ou, numa planilha, **Extensões → Apps Script**).
+2. Apague o conteúdo e cole o arquivo [`apps-script/Code.gs`](apps-script/Code.gs). Num projeto avulso, ele cria sozinho a planilha "Finanças do casal (app)" no seu Drive no primeiro uso.
 3. Troque `troque-esta-chave` por uma senha só de vocês e salve.
 4. **Implantar → Nova implantação → tipo "App da Web"**
    - Executar como: **Eu**

@@ -12,8 +12,21 @@ const APP_URL = 'https://ENDERECO-DO-APP/financas-casal/index.html'; // onde o a
 const ABA = 'Lancamentos';
 const COLS = ['id', 'tipo', 'valor', 'cat', 'quem', 'divisao', 'data', 'desc', 'criado', 'atualizado'];
 
+// Funciona colado dentro de uma planilha (Extensões > Apps Script) ou como projeto avulso
+// em script.google.com: nesse caso cria a planilha "Finanças do casal (app)" no seu Drive.
+function planilha_() {
+  const ativa = SpreadsheetApp.getActiveSpreadsheet();
+  if (ativa) return ativa;
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('PLANILHA_ID');
+  if (id) return SpreadsheetApp.openById(id);
+  const nova = SpreadsheetApp.create('Finanças do casal (app)');
+  props.setProperty('PLANILHA_ID', nova.getId());
+  return nova;
+}
+
 function aba_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = planilha_();
   let s = ss.getSheetByName(ABA);
   if (!s) {
     s = ss.insertSheet(ABA);

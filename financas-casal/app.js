@@ -375,10 +375,19 @@
 
   // ---------- Atalhos (manifest shortcuts) ----------
   const qs = new URLSearchParams(location.search);
+  // Link de conexão gerado pela planilha: index.html#conectar=<base64 de {url, chave}>
+  const mh = location.hash.match(/conectar=([^&]+)/);
+  if (mh) {
+    try {
+      const c = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(mh[1])))));
+      if (c.url) { cfg.url = c.url; cfg.chave = c.chave || ''; gravar(K.cfg, cfg); setTimeout(() => toast('Celular conectado à planilha 🔗'), 300); }
+    } catch { setTimeout(() => toast('Link de conexão inválido'), 300); }
+    history.replaceState(null, '', location.pathname + location.search);
+  }
   render();
   if (qs.get('add')) setTimeout(() => abrirFolha(null, qs.get('add') === 'receita' ? 'receita' : 'gasto'), 150);
   if (qs.get('tela')) ir(qs.get('tela'));
-  if (!localStorage.getItem(K.cfg)) setTimeout(() => { ir('ajustes'); toast('Comece colocando os nomes de vocês 💜'); }, 400);
+  if (!ler(K.cfg, {}).nomeA) setTimeout(() => { ir('ajustes'); toast('Comece colocando os nomes de vocês 💜'); }, 400);
   sincronizar();
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

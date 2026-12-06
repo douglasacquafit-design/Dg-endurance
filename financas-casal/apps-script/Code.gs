@@ -8,6 +8,7 @@
  * 3) Copie a URL que termina em /exec e cole nos Ajustes do app (nos dois celulares).
  */
 const CHAVE = 'troque-esta-chave';
+const APP_URL = 'https://ENDERECO-DO-APP/financas-casal/index.html'; // onde o app está publicado
 const ABA = 'Lancamentos';
 const COLS = ['id', 'tipo', 'valor', 'cat', 'quem', 'divisao', 'data', 'desc', 'criado', 'atualizado'];
 
@@ -80,6 +81,7 @@ function doPost(e) {
  */
 function doGet(e) {
   const p = e.parameter || {};
+  if (!p.chave) return paginaConectar_();
   if (p.chave !== CHAVE) return json_({ ok: false, erro: 'chave incorreta' });
   const itens = ler_();
   if (!p.resumo) return json_({ ok: true, itens: itens });
@@ -101,4 +103,18 @@ function doGet(e) {
   r.ultimos = doMes.sort((a, b) => (b.data + b.criado).localeCompare(a.data + a.criado)).slice(0, 3)
     .map(i => ({ desc: i.desc || i.cat, valor: i.valor, tipo: i.tipo, quem: i.quem }));
   return json_(r);
+}
+
+/** Abrir a URL /exec no celular mostra um botão que conecta o app sozinho. */
+function paginaConectar_() {
+  const dados = Utilities.base64Encode(JSON.stringify({ url: ScriptApp.getService().getUrl(), chave: CHAVE }), Utilities.Charset.UTF_8);
+  const link = APP_URL + '#conectar=' + encodeURIComponent(dados);
+  const html = '<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head>' +
+    '<body style="margin:0;font-family:-apple-system,Roboto,sans-serif;background:#0f0b24;color:#fff;text-align:center;padding:48px 24px">' +
+    '<div style="font-size:56px">💜</div><h2>Nossas Finanças</h2>' +
+    '<p style="color:#a79fd0">Toque no botão neste celular para ligar o app a esta planilha.</p>' +
+    '<a href="' + link + '" target="_top" style="display:inline-block;margin-top:16px;padding:16px 28px;border-radius:16px;' +
+    'background:linear-gradient(135deg,#8b5cf6,#ff5fa2);color:#fff;font-weight:700;text-decoration:none">🔗 Conectar este celular</a>' +
+    '<p style="color:#a79fd0;font-size:12px;margin-top:28px">Não compartilhe este endereço: ele dá acesso aos dados do casal.</p></body></html>';
+  return HtmlService.createHtmlOutput(html).setTitle('Conectar').setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }

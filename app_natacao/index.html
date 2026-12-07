@@ -10,27 +10,28 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: ferramenta de trabalho da beira da piscina, direta e rápida.
-   IDEA: a prancheta do professor + as raias da piscina.
-   PICTURE: a própria lista de chamada, com faixa de raia (boias) no topo.
-   COLOUR and TYPE: azul de piscina dominante, água clara de apoio, coral das boias como acento; Barlow Condensed + Barlow.
+   IDEA: a prancheta do professor + as raias da piscina, na marca Bora RJ.
+   PICTURE: a própria lista de chamada, com a logo e a faixa de raia no topo.
+   COLOUR and TYPE: verde-limão da Bora dominante, preto de apoio, limão como acento de presença; Barlow Condensed + Barlow.
    LAYOUT: cabeçalho com números do dia, abas, lista em uma coluna calma. */
 :root{color-scheme:light dark;
---bg:light-dark(#f4f9fc,#08141c);--card:light-dark(#fff,#0f2230);--ink:light-dark(#0c2433,#e3f1f8);--mut:light-dark(#567183,#8fb0c2);
---line:light-dark(#d5e6ef,#1d3a4c);--pool:#0b6fa4;--pool2:light-dark(#e3f2fa,#0e2a3b);--acc:#f2542d;
+--lime:#ccfe00;--bg:light-dark(#f6f7f2,#0c0e08);--card:light-dark(#fff,#15180f);--ink:light-dark(#111,#eef3e0);--mut:light-dark(#5d6352,#a3ab8f);
+--line:light-dark(#e1e4d6,#2a2f1e);--pool:light-dark(#111,#ccfe00);--onp:light-dark(#fff,#111);--pool2:light-dark(#eef0e6,#1f2416);--acc:light-dark(#111,#ccfe00);
 --ok:light-dark(#17804a,#4fd18b);--okb:light-dark(#e2f5ea,#103325);--warn:light-dark(#9a5f00,#f3b64a);--warnb:light-dark(#fdf1d9,#3a2a0c);
 --bad:light-dark(#b8291a,#ff8a78);--badb:light-dark(#fde5e1,#3d1712)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
-header{background:var(--pool);color:#fff;padding:22px max(4vw,16px) 0;position:relative}
-header h1{font-size:clamp(32px,6vw,46px)}
-header p{margin:4px 0 16px;color:#cfe9f6;font-size:15px}
-.rope{height:10px;background:repeating-linear-gradient(90deg,var(--acc) 0 18px,#fff 18px 36px,#1b4f9c 36px 54px,#fff 54px 72px);border-radius:5px;margin:0 -2px}
+header{background:var(--lime);color:#111;padding:22px max(4vw,16px) 0;position:relative}
+header h1{font-size:clamp(28px,5vw,40px)}
+.brand{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.brand img{height:clamp(56px,9vw,78px);width:auto;display:block}
+header p{margin:4px 0 16px;color:#3a4500;font-size:15px}
+.rope{height:10px;background:repeating-linear-gradient(90deg,#111 0 18px,#fff 18px 36px);border-radius:5px;margin:0 -2px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
-.stat{background:rgba(255,255,255,.1);border-radius:10px;padding:10px 12px}
+.stat{background:rgba(0,0,0,.07);border-radius:10px;padding:10px 12px}
 .stat b{display:block;font:700 clamp(26px,5vw,36px)/1 "Barlow Condensed",sans-serif}
-.stat span{font-size:13px;color:#cfe9f6}
+.stat span{font-size:13px;color:#3a4500}
 nav{display:flex;gap:4px;overflow-x:auto;padding:14px max(4vw,16px) 0;background:var(--bg);position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
 nav button{flex:none;border:0;background:none;color:var(--mut);font:600 16px Barlow,sans-serif;padding:10px 14px 12px;border-bottom:3px solid transparent;cursor:pointer;min-height:44px}
 nav button[aria-current=page]{color:var(--ink);border-color:var(--acc)}
@@ -40,7 +41,7 @@ main{max-width:980px;margin:0 auto;padding:18px max(4vw,16px) 60px}
 input,select,textarea{font:16px Barlow,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
 textarea{min-height:70px}
 input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.btn{border:0;border-radius:8px;padding:10px 16px;min-height:44px;font:600 16px Barlow,sans-serif;cursor:pointer;background:var(--pool);color:#fff;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn{border:0;border-radius:8px;padding:10px 16px;min-height:44px;font:600 16px Barlow,sans-serif;cursor:pointer;background:var(--pool);color:var(--onp);white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 .btn.sec{background:var(--pool2);color:var(--ink)}
 .btn.del{background:var(--badb);color:var(--bad)}
 .btn.sm{padding:6px 12px;min-height:38px;font-size:15px}
@@ -56,7 +57,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,te
 .tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
 .pago{background:var(--okb);color:var(--ok)}.aberto{background:var(--warnb);color:var(--warn)}.atraso{background:var(--badb);color:var(--bad)}.na,.inativo{background:var(--pool2);color:var(--mut)}
 .pres{flex:none;width:112px;min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--mut);font:700 16px Barlow,sans-serif;cursor:pointer}
-.pres[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.pres[aria-pressed=true]{background:var(--lime);border-color:#111;color:#111}
 .row.blk{background:linear-gradient(90deg,var(--badb),transparent 60%)}
 .count{font:700 22px "Barlow Condensed",sans-serif}
 .empty{padding:36px 20px;text-align:center;color:var(--mut)}
@@ -91,8 +92,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 </head>
 <body>
 <header>
+  <div class="brand"><img src="logo.png" alt="Bora RJ"><div>
   <h1>Natação · Controle de alunos</h1>
-  <p>Matrículas, chamada e mensalidades das turmas da parceria</p>
+  <p>Matrículas, chamada e mensalidades das turmas da parceria</p></div></div>
   <div class="stats">
     <div class="stat"><b id="sAtivos">–</b><span>alunos ativos</span></div>
     <div class="stat"><b id="sHoje">–</b><span>presentes hoje</span></div>

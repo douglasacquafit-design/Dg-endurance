@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Natação: Controle de Alunos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ferramenta de trabalho da beira da piscina, direta e rápida.
+   IDEA: a prancheta do professor + as raias da piscina.
+   PICTURE: a própria lista de chamada, com faixa de raia (boias) no topo.
+   COLOUR and TYPE: azul de piscina dominante, água clara de apoio, coral das boias como acento; Barlow Condensed + Barlow.
+   LAYOUT: cabeçalho com números do dia, abas, lista em uma coluna calma. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f9fc,#08141c);--card:light-dark(#fff,#0f2230);--ink:light-dark(#0c2433,#e3f1f8);--mut:light-dark(#567183,#8fb0c2);
+--line:light-dark(#d5e6ef,#1d3a4c);--pool:#0b6fa4;--pool2:light-dark(#e3f2fa,#0e2a3b);--acc:#f2542d;
+--ok:light-dark(#17804a,#4fd18b);--okb:light-dark(#e2f5ea,#103325);--warn:light-dark(#9a5f00,#f3b64a);--warnb:light-dark(#fdf1d9,#3a2a0c);
+--bad:light-dark(#b8291a,#ff8a78);--badb:light-dark(#fde5e1,#3d1712)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+header{background:var(--pool);color:#fff;padding:22px max(4vw,16px) 0;position:relative}
+header h1{font-size:clamp(32px,6vw,46px)}
+header p{margin:4px 0 16px;color:#cfe9f6;font-size:15px}
+.rope{height:10px;background:repeating-linear-gradient(90deg,var(--acc) 0 18px,#fff 18px 36px,#1b4f9c 36px 54px,#fff 54px 72px);border-radius:5px;margin:0 -2px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.stat{background:rgba(255,255,255,.1);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font:700 clamp(26px,5vw,36px)/1 "Barlow Condensed",sans-serif}
+.stat span{font-size:13px;color:#cfe9f6}
+nav{display:flex;gap:4px;overflow-x:auto;padding:14px max(4vw,16px) 0;background:var(--bg);position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+nav button{flex:none;border:0;background:none;color:var(--mut);font:600 16px Barlow,sans-serif;padding:10px 14px 12px;border-bottom:3px solid transparent;cursor:pointer;min-height:44px}
+nav button[aria-current=page]{color:var(--ink);border-color:var(--acc)}
+main{max-width:980px;margin:0 auto;padding:18px max(4vw,16px) 60px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.bar .grow{flex:1 1 200px}
+input,select,textarea{font:16px Barlow,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:70px}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{border:0;border-radius:8px;padding:10px 16px;min-height:44px;font:600 16px Barlow,sans-serif;cursor:pointer;background:var(--pool);color:#fff;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.sec{background:var(--pool2);color:var(--ink)}
+.btn.del{background:var(--badb);color:var(--bad)}
+.btn.sm{padding:6px 12px;min-height:38px;font-size:15px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;font:500 15px Barlow,sans-serif;cursor:pointer;min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .who{flex:1}
+.row .who b{display:block;font-weight:600;font-size:17px}
+.row .who small{color:var(--mut);font-size:14px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.pago{background:var(--okb);color:var(--ok)}.aberto{background:var(--warnb);color:var(--warn)}.atraso{background:var(--badb);color:var(--bad)}.na,.inativo{background:var(--pool2);color:var(--mut)}
+.pres{flex:none;width:112px;min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--mut);font:700 16px Barlow,sans-serif;cursor:pointer}
+.pres[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.row.blk{background:linear-gradient(90deg,var(--badb),transparent 60%)}
+.count{font:700 22px "Barlow Condensed",sans-serif}
+.empty{padding:36px 20px;text-align:center;color:var(--mut)}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.sum b{display:block;font:700 clamp(22px,4vw,30px)/1.1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.sum span{font-size:14px;color:var(--mut)}
+.meter{height:8px;background:var(--pool2);border-radius:4px;overflow:hidden;margin-top:8px}.meter i{display:block;height:100%;background:var(--ok)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:10px 12px;border-top:1px solid var(--line);text-align:left;font-size:15px}
+th{font-size:13px;color:var(--mut);font-weight:600;border-top:0}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+dialog{border:0;border-radius:14px;padding:0;width:min(520px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(4,20,30,.55)}
+dialog form{padding:20px;display:grid;gap:12px}
+dialog h2{font-size:30px}
+label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:16px}.chk input{width:22px;min-height:22px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:4px}.acts .l{margin-right:auto}
+.note{background:var(--warnb);color:var(--warn);padding:10px 14px;border-radius:10px;margin-bottom:14px;font-size:15px}
+.sample{font-size:13px;color:var(--mut);margin-top:10px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+#toast.on{opacity:1}
+[hidden]{display:none!important}
+.scroll{overflow-x:auto}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.sum{grid-template-columns:minmax(0,1fr)}.row{flex-wrap:wrap}.row .who{flex-basis:calc(100% - 130px)}.pres{width:100px}.two{grid-template-columns:minmax(0,1fr)}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.8em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <h1>Natação · Controle de alunos</h1>
+  <p>Matrículas, chamada e mensalidades das turmas da parceria</p>
+  <div class="stats">
+    <div class="stat"><b id="sAtivos">–</b><span>alunos ativos</span></div>
+    <div class="stat"><b id="sHoje">–</b><span>presentes hoje</span></div>
+    <div class="stat"><b id="sAtraso">–</b><span>com pagamento em atraso</span></div>
+    <div class="stat"><b id="sReceb">–</b><span id="sRecebL">recebido no mês</span></div>
+  </div>
+  <div class="rope"></div>
+</header>
+<nav aria-label="Seções">
+  <button data-v="chamada">Chamada</button>
+  <button data-v="alunos">Alunos</button>
+  <button data-v="financeiro">Mensalidades</button>
+  <button data-v="relatorio">Relatório</button>
+</nav>
+<main>
+  <div class="note" id="status" hidden></div>
+
+  <section id="v-chamada">
+    <div class="bar">
+      <input type="date" id="cData" style="max-width:190px" aria-label="Data da aula">
+      <input type="search" id="cBusca" class="grow" placeholder="Buscar aluno" aria-label="Buscar aluno">
+      <span class="count" id="cCount"></span>
+    </div>
+    <div class="chips" id="cTurmas"></div>
+    <div class="list" id="cLista"></div>
+  </section>
+
+  <section id="v-alunos" hidden>
+    <div class="bar">
+      <input type="search" id="aBusca" class="grow" placeholder="Buscar por nome, telefone ou turma" aria-label="Buscar aluno">
+      <button class="btn" id="aNovo">+ Matricular aluno</button>
+    </div>
+    <div class="chips" id="aFiltro"></div>
+    <div class="list" id="aLista"></div>
+  </section>
+
+  <section id="v-financeiro" hidden>
+    <div class="bar">
+      <input type="month" id="fMes" style="max-width:190px" aria-label="Mês de referência">
+      <input type="search" id="fBusca" class="grow" placeholder="Buscar aluno" aria-label="Buscar aluno">
+    </div>
+    <div class="sum" id="fSum"></div>
+    <div class="chips" id="fFiltro"></div>
+    <div class="list" id="fLista"></div>
+  </section>
+
+  <section id="v-relatorio" hidden>
+    <div class="bar">
+      <input type="month" id="rMes" style="max-width:190px" aria-label="Mês do relatório">
+      <select id="rTurma" style="max-width:240px" aria-label="Turma"></select>
+      <button class="btn sec" id="rCopy">Copiar planilha</button>
+    </div>
+    <div id="rTab"></div>
+    <p class="sample">"Copiar planilha" copia a tabela; cole no Excel ou Google Planilhas.</p>
+  </section>
+</main>
+
+<dialog id="dAluno"><form method="dialog" id="fAluno">
+  <h2 id="dAlunoT">Matricular aluno</h2>
+  <label>Nome completo *<input name="nome" required autocomplete="off"></label>
+  <div class="two">
+    <label>WhatsApp<input name="tel" inputmode="tel" placeholder="(11) 98888-7777"></label>
+    <label>Turma / horário<input name="turma" list="turmasDL" placeholder="Ex.: Ter/Qui 19h"></label>
+  </div>
+  <div class="two">
+    <label>Mensalidade (R$)<input name="valor" type="number" min="0" step="0.01" inputmode="decimal"></label>
+    <label>Dia do vencimento<input name="venc" type="number" min="1" max="28" value="10"></label>
+  </div>
+  <div class="two">
+    <label>Início das aulas<input name="inicio" type="date"></label>
+    <label>CPF / matrícula<input name="doc" autocomplete="off"></label>
+  </div>
+  <label>Observações (saúde, nível, atestado)<textarea name="obs"></textarea></label>
+  <label class="chk"><input type="checkbox" name="ativo" checked> Matrícula ativa</label>
+  <div class="acts">
+    <button type="button" class="btn del l" id="aDel" hidden>Excluir</button>
+    <button type="button" class="btn sec" data-close>Cancelar</button>
+    <button class="btn" value="ok">Salvar</button>
+  </div>
+</form></dialog>
+
+<dialog id="dPag"><form method="dialog" id="fPag">
+  <h2>Registrar pagamento</h2>
+  <p id="dPagT" style="margin:0;color:var(--mut)"></p>
+  <div class="two">
+    <label>Valor (R$)<input name="v" type="number" min="0" step="0.01" inputmode="decimal" required></label>
+    <label>Data do pagamento<input name="d" type="date" required></label>
+  </div>
+  <label>Forma<select name="f"><option>Pix</option><option>Dinheiro</option><option>Cartão</option><option>Transferência</option><option>Boleto</option></select></label>
+  <div class="acts"><button type="button" class="btn sec" data-close>Cancelar</button><button class="btn" value="ok">Confirmar</button></div>
+</form></dialog>
+
+<datalist id="turmasDL"></datalist>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const hoje=()=>{const d=new Date();return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`};
+const mesAtual=()=>hoje().slice(0,7);
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const lblMes=m=>`${MES[+m.slice(5)-1]}/${m.slice(0,4)}`;
+const brData=d=>d?`${d.slice(8,10)}/${d.slice(5,7)}/${d.slice(0,4)}`:'';
+const R=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const addMes=(m,k)=>{let y=+m.slice(0,4),mo=+m.slice(5)-1+k;y+=Math.floor(mo/12);mo=((mo%12)+12)%12;return `${y}-${p2(mo+1)}`};
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const clone=o=>JSON.parse(JSON.stringify(o));
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)};
+const STL={pago:'Pago',aberto:'A vencer',atraso:'Em atraso',na:'Não se aplica',inativo:'Inativo'};
+
+let db=null,alunos=[],pres={},subs={},carregado=false;
+const ui={view:'chamada',cTurma:'',aFiltro:'ativos',fFiltro:'todos',editId:null,pagId:null};
+$('#cData').value=hoje();$('#fMes').value=mesAtual();$('#rMes').value=mesAtual();
+
+/* ---------- regras de pagamento ---------- */
+function st(a,m){
+  if(a.pag&&a.pag[m])return 'pago';
+  if(a.inicio&&a.inicio.slice(0,7)>m)return 'na';
+  const cm=mesAtual();
+  if(m<cm)return 'atraso';
+  if(m>cm)return 'aberto';
+  return new Date().getDate()>(+a.venc||10)?'atraso':'aberto';
+}
+function atrasos(a){ // meses em atraso nos últimos 12
+  if(a.ativo===false)return [];
+  const out=[];let m=addMes(mesAtual(),-11);
+  for(let i=0;i<12;i++,m=addMes(m,1))if(st(a,m)==='atraso')out.push(m);
+  return out;
+}
+const tag=(s,txt)=>`<span class="tag ${s}">${esc(txt||STL[s])}</span>`;
+function pagTag(a,m){
+  if(a.ativo===false)return tag('inativo');
+  const at=atrasos(a);
+  if(at.length>1)return tag('atraso',`${at.length} meses em atraso`);
+  const s=st(a,m);
+  return s==='aberto'?tag(s,`Vence dia ${+a.venc||10}`):tag(s);
+}
+const turmas=()=>[...new Set(alunos.map(a=>(a.turma||'').trim()).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'pt-BR'));
+const ativos=()=>alunos.filter(a=>a.ativo!==false);
+const busca=(a,q)=>!q||norm(`${a.nome} ${a.tel} ${a.turma} ${a.doc}`).includes(norm(q));
+const freq=(id,m,dias)=>Object.keys(pres).filter(d=>d.startsWith(m)&&pres[d][id]&&(!dias||dias.push(d)));
+
+/* ---------- banco ---------- */
+let fila=Promise.resolve();
+function grava(fn,ok){
+  if(!db){toast('Sem conexão: alteração não salva');return}
+  fila=fila.then(fn).then(()=>ok&&toast(ok)).catch(e=>{
+    toast(e&&e.code==='invalid_argument'?'Você não tem permissão para alterar':'Erro ao salvar, tente de novo');
+  });
+}
+function semana(m){
+  if(!db||subs[m])return;
+  subs[m]=db.collection('presencas').where('mes','==',m).onSnapshot(s=>{
+    for(const k of Object.keys(pres))if(k.startsWith(m))delete pres[k];
+    s.docs.forEach(d=>{pres[d.id]=(d.data().p)||{}});render();
+  },()=>{delete subs[m]});
+}
+function aviso(t){const e=$('#status');e.textContent=t||'';e.hidden=!t}
+
+(async()=>{
+  const timer=setTimeout(()=>{if(!carregado)aviso('Não foi possível carregar os dados ainda. Verifique a internet; a página continua tentando.')},10000);
+  try{db=await claude.use('db')}catch(e){db=null}
+  if(!db){clearTimeout(timer);aviso('Banco de dados indisponível nesta visualização: abra pelo link do claude.ai com sua conta. Nada do que for feito aqui será salvo.');carregado=true;render();return}
+  db.collection('alunos').onSnapshot(s=>{
+    alunos=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR'));
+    if(!s.metadata.fromCache){carregado=true;clearTimeout(timer);aviso('')}
+    render();
+  },e=>{clearTimeout(timer);aviso('A conexão com o banco foi perdida. Recarregue a página para continuar.')});
+  semana(mesAtual());semana($('#cData').value.slice(0,7));semana($('#rMes').value);
+})();
+
+/* ---------- views ---------- */
+function setView(v){
+  if(!['chamada','alunos','financeiro','relatorio'].includes(v))v='chamada';
+  ui.view=v;
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));
+  document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);
+  render();
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.v});
+addEventListener('hashchange',()=>setView(location.hash.slice(1)));
+
+function chips(el,list,cur,key){
+  el.innerHTML=list.map(([v,t])=>`<button class="chip" data-k="${esc(v)}" aria-pressed="${v===cur}">${esc(t)}</button>`).join('');
+  el.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ui[key]=c.dataset.k;render()});
+}
+
+function render(){
+  const cm=mesAtual(),hj=hoje(),at=ativos();
+  $('#sAtivos').textContent=at.length;
+  $('#sHoje').textContent=Object.keys(pres[hj]||{}).length;
+  $('#sAtraso').textContent=at.filter(a=>atrasos(a).length).length;
+  $('#sReceb').textContent=R(alunos.reduce((t,a)=>t+(+(a.pag?.[cm]?.v)||0),0)).replace(/,00$/,'');
+  $('#sRecebL').textContent='recebido em '+lblMes(cm);
+  $('#turmasDL').innerHTML=turmas().map(t=>`<option value="${esc(t)}">`).join('');
+  ({chamada:rChamada,alunos:rAlunos,financeiro:rFin,relatorio:rRel})[ui.view]();
+}
+
+function rChamada(){
+  const data=$('#cData').value||hoje(),m=data.slice(0,7);semana(m);
+  const p=pres[data]||{},q=$('#cBusca').value;
+  const ts=turmas();if(ui.cTurma&&!ts.includes(ui.cTurma))ui.cTurma='';
+  chips($('#cTurmas'),[['','Todas as turmas'],...ts.map(t=>[t,t])],ui.cTurma,'cTurma');
+  const lista=ativos().filter(a=>(!ui.cTurma||a.turma===ui.cTurma));
+  const vis=lista.filter(a=>busca(a,q));
+  $('#cCount').textContent=`${lista.filter(a=>p[a.id]).length} de ${lista.length} presentes`;
+  const el=$('#cLista');
+  if(!vis.length){el.innerHTML=`<div class="empty">${alunos.length?'Nenhum aluno ativo nesta turma ou busca.':carregado?'Nenhum aluno matriculado ainda. Vá em <b>Alunos</b> e toque em “Matricular aluno”.':'Carregando alunos…'}</div>`;return}
+  el.innerHTML=vis.map(a=>{
+    const s=st(a,m),blk=atrasos(a).length>0;
+    return `<div class="row${blk?' blk':''}"><div class="who"><b>${esc(a.nome)}</b><small>${esc(a.turma||'Sem turma')}</small> ${pagTag(a,m)}${a.obs?`<small style="display:block">⚑ ${esc(a.obs)}</small>`:''}</div>
+    <button class="pres" data-id="${esc(a.id)}" aria-pressed="${!!p[a.id]}">${p[a.id]?'✓ Presente':'Ausente'}</button></div>`}).join('');
+  el.querySelectorAll('.pres').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.id,cur={...(pres[data]||{})};
+    if(cur[id])delete cur[id];else{const d=new Date();cur[id]=`${p2(d.getHours())}:${p2(d.getMinutes())}`}
+    pres[data]=cur;render();
+    grava(()=>db.doc('presencas/'+data).set({mes:m,p:pres[data]}));
+  });
+}
+
+function rAlunos(){
+  const cm=mesAtual(),q=$('#aBusca').value;
+  const nA=alunos.filter(a=>a.ativo!==false).length,nI=alunos.length-nA,nX=ativos().filter(a=>atrasos(a).length).length;
+  chips($('#aFiltro'),[['ativos',`Ativos (${nA})`],['atraso',`Em atraso (${nX})`],['inativos',`Inativos (${nI})`],['todos',`Todos (${alunos.length})`]],ui.aFiltro,'aFiltro');
+  const f={ativos:a=>a.ativo!==false,inativos:a=>a.ativo===false,atraso:a=>atrasos(a).length>0,todos:()=>true}[ui.aFiltro];
+  const vis=alunos.filter(f).filter(a=>busca(a,q));
+  const el=$('#aLista');
+  if(!vis.length){el.innerHTML=`<div class="empty">${alunos.length?'Ninguém encontrado com esse filtro.':'Nenhum aluno ainda. Toque em “Matricular aluno” para começar.'}</div>`;return}
+  el.innerHTML=vis.map(a=>`<div class="row"><div class="who"><b>${esc(a.nome)}</b>
+    <small>${esc(a.turma||'Sem turma')} · ${a.valor?R(a.valor)+'/mês · ':''}${freq(a.id,cm).length} aulas em ${lblMes(cm)}${a.tel?' · '+esc(a.tel):''}</small> ${pagTag(a,cm)}</div>
+    <button class="btn sec sm" data-id="${esc(a.id)}">Editar</button></div>`).join('');
+  el.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>abrirAluno(b.dataset.id));
+}
+
+function zap(a,m){
+  let n=String(a.tel||'').replace(/\D/g,'');if(!n)return '';
+  if(n.length<=11)n='55'+n;
+  const meses=atrasos(a);const ref=meses.length?meses.map(lblMes).join(', '):lblMes(m);
+  const txt=`Olá, ${String(a.nome).split(' ')[0]}! Tudo bem? Passando para lembrar da mensalidade da natação referente a ${ref}${a.valor?` (${R(a.valor)}${meses.length>1?' cada':''})`:''}. Se já pagou, por favor me envie o comprovante. Obrigado!`;
+  return `https://wa.me/${n}?text=${encodeURIComponent(txt)}`;
+}
+
+function rFin(){
+  const m=$('#fMes').value||mesAtual(),q=$('#fBusca').value;
+  const base=alunos.filter(a=>a.ativo!==false||a.pag?.[m]).filter(a=>st(a,m)!=='na');
+  const grp={pago:[],aberto:[],atraso:[]};base.forEach(a=>grp[st(a,m)].push(a));
+  const soma=l=>l.reduce((t,a)=>t+(+(st(a,m)==='pago'?a.pag[m].v:a.valor)||0),0);
+  const tot=soma(base)||1;
+  $('#fSum').innerHTML=`<div><span>Recebido · ${grp.pago.length} alunos</span><b style="color:var(--ok)">${R(soma(grp.pago))}</b><div class="meter"><i style="width:${Math.min(100,soma(grp.pago)/tot*100)}%"></i></div></div>
+    <div><span>A vencer · ${grp.aberto.length} alunos</span><b style="color:var(--warn)">${R(soma(grp.aberto))}</b></div>
+    <div><span>Em atraso · ${grp.atraso.length} alunos</span><b style="color:var(--bad)">${R(soma(grp.atraso))}</b></div>`;
+  chips($('#fFiltro'),[['todos','Todos'],['atraso','Em atraso'],['aberto','A vencer'],['pago','Pagos']],ui.fFiltro,'fFiltro');
+  const ord={atraso:0,aberto:1,pago:2};
+  const vis=base.filter(a=>ui.fFiltro==='todos'||st(a,m)===ui.fFiltro).filter(a=>busca(a,q)).sort((a,b)=>ord[st(a,m)]-ord[st(b,m)]);
+  const el=$('#fLista');
+  if(!vis.length){el.innerHTML=`<div class="empty">${base.length?'Ninguém nesta situação.':'Nenhum aluno ativo neste mês.'}</div>`;return}
+  el.innerHTML=vis.map(a=>{const s=st(a,m),pg=a.pag?.[m],w=s!=='pago'&&zap(a,m);
+    return `<div class="row"><div class="who"><b>${esc(a.nome)}</b><small>${pg?`${R(pg.v)} em ${brData(pg.d)} · ${esc(pg.f)}`:`${a.valor?R(a.valor):'Valor não definido'} · vence dia ${+a.venc||10}`}</small> ${tag(s)}</div>
+    ${w?`<a class="btn sec sm" href="${w}" target="_blank" rel="noopener">Cobrar no WhatsApp</a>`:''}
+    ${pg?`<button class="btn del sm" data-un="${esc(a.id)}">Desfazer</button>`:`<button class="btn sm" data-pg="${esc(a.id)}">Registrar pagamento</button>`}</div>`}).join('');
+  el.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>abrirPag(b.dataset.pg,m));
+  el.querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>{
+    if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Confirmar?';return}
+    const a=alunos.find(x=>x.id===b.dataset.un);if(!a)return;
+    const body=clone(a);delete body.id;delete body.pag[m];
+    grava(()=>db.doc('alunos/'+a.id).set(body),'Pagamento removido');
+  });
+}
+
+function tabela(m,t){
+  const dias=Object.keys(pres).filter(d=>d.startsWith(m)&&(!t||alunos.some(a=>a.turma===t&&pres[d][a.id]))).sort();
+  const lin=alunos.filter(a=>(a.ativo!==false||freq(a.id,m).length)&&(!t||a.turma===t)).map(a=>{const ds=[];freq(a.id,m,ds);ds.sort();
+    return {a,n:ds.length,ult:ds.at(-1)||'',pct:dias.length?Math.round(ds.length/dias.length*100):0,s:st(a,m)}});
+  return {dias,lin};
+}
+function rRel(){
+  const m=$('#rMes').value||mesAtual();semana(m);
+  const sel=$('#rTurma'),cur=sel.value;
+  sel.innerHTML=`<option value="">Todas as turmas</option>`+turmas().map(t=>`<option${t===cur?' selected':''}>${esc(t)}</option>`).join('');
+  const {dias,lin}=tabela(m,sel.value);
+  if(!lin.length){$('#rTab').innerHTML='<div class="empty list">Sem alunos para este filtro.</div>';return}
+  $('#rTab').innerHTML=`<p style="margin:0 0 10px;color:var(--mut)">${dias.length} dia${dias.length===1?'':'s'} com aula registrada em ${lblMes(m)}</p>
+  <table class="stack"><thead><tr><th>Aluno</th><th>Turma</th><th class="n">Presenças</th><th class="n">Frequência</th><th>Última aula</th><th>Mensalidade</th></tr></thead><tbody>
+  ${lin.map(r=>`<tr><td>${esc(r.a.nome)}</td><td>${esc(r.a.turma||'–')}</td><td class="n">${r.n}</td><td class="n">${r.pct}%</td><td>${brData(r.ult)||'–'}</td><td>${tag(r.s)}</td></tr>`).join('')}</tbody></table>`;
+}
+$('#rCopy').onclick=async()=>{
+  const m=$('#rMes').value||mesAtual(),{lin}=tabela(m,$('#rTurma').value);
+  const txt=['Aluno\tTurma\tTelefone\tPresenças\tFrequência\tÚltima aula\tMensalidade\tValor pago\tData pagamento',
+    ...lin.map(r=>[r.a.nome,r.a.turma||'',r.a.tel||'',r.n,r.pct+'%',brData(r.ult),STL[r.s],r.a.pag?.[m]?.v??'',brData(r.a.pag?.[m]?.d)].join('\t'))].join('\n');
+  try{await navigator.clipboard.writeText(txt);toast('Planilha copiada')}catch(e){toast('Não foi possível copiar')}
+};
+
+/* ---------- diálogos ---------- */
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+function abrirAluno(id){
+  ui.editId=id||null;const f=$('#fAluno'),a=alunos.find(x=>x.id===id)||{};
+  $('#dAlunoT').textContent=id?'Editar aluno':'Matricular aluno';
+  f.nome.value=a.nome||'';f.tel.value=a.tel||'';f.turma.value=a.turma||ui.cTurma||'';f.valor.value=a.valor??'';
+  f.venc.value=a.venc||10;f.inicio.value=a.inicio||hoje();f.doc.value=a.doc||'';f.obs.value=a.obs||'';f.ativo.checked=a.ativo!==false;
+  const d=$('#aDel');d.hidden=!id;d.textContent='Excluir';d.dataset.c='';
+  $('#dAluno').showModal();f.nome.focus();
+}
+$('#aNovo').onclick=()=>abrirAluno();
+$('#aDel').onclick=e=>{
+  const b=e.currentTarget;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Excluir de vez? Toque de novo';return}
+  const id=ui.editId;$('#dAluno').close();grava(()=>db.doc('alunos/'+id).delete(),'Aluno excluído');
+};
+$('#fAluno').onsubmit=e=>{
+  e.preventDefault();const f=e.target,nome=f.nome.value.trim();if(!nome)return;
+  const old=alunos.find(x=>x.id===ui.editId);
+  const body={...(old?clone(old):{criado:hoje(),pag:{}}),nome,tel:f.tel.value.trim(),turma:f.turma.value.trim(),
+    valor:f.valor.value===''?null:+f.valor.value,venc:Math.min(28,Math.max(1,+f.venc.value||10)),inicio:f.inicio.value||hoje(),
+    doc:f.doc.value.trim(),obs:f.obs.value.trim(),ativo:f.ativo.checked};
+  delete body.id;$('#dAluno').close();
+  if(!db){toast('Sem conexão: alteração não salva');return}
+  const ref=old?db.doc('alunos/'+old.id):db.collection('alunos').doc();
+  grava(()=>ref.set(body),old?'Dados atualizados':'Aluno matriculado');
+};
+function abrirPag(id,m){
+  const a=alunos.find(x=>x.id===id);if(!a)return;ui.pagId=id;ui.pagMes=m;
+  const f=$('#fPag');$('#dPagT').textContent=`${a.nome} · mensalidade de ${lblMes(m)}`;
+  f.v.value=a.valor??'';f.d.value=hoje();$('#dPag').showModal();f.v.focus();
+}
+$('#fPag').onsubmit=e=>{
+  e.preventDefault();const f=e.target,id=ui.pagId,m=ui.pagMes;$('#dPag').close();
+  grava(()=>db.doc('alunos/'+id).update({pag:{[m]:{v:+f.v.value||0,d:f.d.value,f:f.f.value}}}),'Pagamento registrado');
+};
+
+['#cBusca','#aBusca','#fBusca'].forEach(s=>$(s).oninput=render);
+['#cData','#fMes','#rMes','#rTurma'].forEach(s=>$(s).onchange=render);
+setView(location.hash.slice(1));
+}
+</script>
+</body>
+</html>

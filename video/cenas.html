@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Relatórios IMA - cenas</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  :root {
+    --verde: #0E3B2E;
+    --verde-escuro: #072018;
+    --creme: #F5F1E4;
+    --ouro: #F2B33D;
+    --menta: #8FDDB5;
+    --tinta: #10261F;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--verde); }
+  body { font-family: 'Manrope', sans-serif; -webkit-font-smoothing: antialiased; }
+  .cena { position: absolute; inset: 0; overflow: hidden; }
+  .serif { font-family: 'Fraunces', serif; font-weight: 900; letter-spacing: -0.02em; line-height: 1.02; }
+  .anim { will-change: transform, opacity; }
+
+  /* Cena 1: gancho */
+  #c1 { background: radial-gradient(120% 80% at 80% 10%, #165440 0%, var(--verde) 55%, var(--verde-escuro) 100%); color: var(--creme); }
+  #c1 .kicker { position: absolute; left: 96px; top: 560px; font-weight: 800; font-size: 34px; letter-spacing: .18em; color: var(--menta); text-transform: uppercase; }
+  #c1 h1 { position: absolute; left: 96px; right: 96px; top: 640px; font-size: 128px; }
+  #c1 h1 em { font-style: normal; color: var(--ouro); }
+  #c1 p { position: absolute; left: 96px; right: 120px; top: 1250px; font-size: 46px; font-weight: 500; line-height: 1.35; color: #D9E6DE; }
+  #c1 p b { color: var(--creme); font-weight: 800; }
+  .selo { position: absolute; right: -120px; top: -120px; width: 520px; height: 520px; border-radius: 50%; border: 3px solid rgba(242,179,61,.35); }
+  .selo2 { position: absolute; right: -40px; top: -40px; width: 360px; height: 360px; border-radius: 50%; border: 3px solid rgba(143,221,181,.25); }
+
+  /* Cena 2: dores */
+  #c2 { background: var(--creme); color: var(--tinta); }
+  #c2 h2 { position: absolute; left: 96px; right: 96px; top: 520px; font-size: 112px; }
+  #c2 h2 em { font-style: italic; font-weight: 700; color: #B5452B; }
+  #c2 ul { position: absolute; left: 96px; right: 96px; top: 1000px; list-style: none; }
+  #c2 li { display: flex; align-items: center; gap: 32px; font-size: 50px; font-weight: 700; margin-bottom: 44px; }
+  #c2 li .x { flex: none; width: 76px; height: 76px; border-radius: 50%; background: #B5452B; color: var(--creme); display: grid; place-items: center; font-size: 44px; font-weight: 800; }
+
+  /* Cena 3: solucao */
+  #c3 { background: var(--ouro); color: var(--verde-escuro); }
+  #c3 .barra { position: absolute; left: 96px; top: 700px; width: 120px; height: 14px; border-radius: 7px; background: var(--verde-escuro); }
+  #c3 h2 { position: absolute; left: 96px; right: 96px; top: 760px; font-size: 150px; }
+  #c3 p { position: absolute; left: 96px; right: 140px; top: 1120px; font-size: 50px; font-weight: 600; line-height: 1.35; }
+
+  /* Cenas 4-7: passos */
+  #c4 { background: linear-gradient(180deg, #145039 0%, var(--verde) 45%, var(--verde-escuro) 100%); color: var(--creme); }
+  .passo { position: absolute; left: 96px; right: 80px; top: 150px; display: flex; gap: 34px; align-items: flex-start; }
+  .passo .num { flex: none; width: 96px; height: 96px; border-radius: 28px; background: var(--ouro); color: var(--verde-escuro); font-family: 'Fraunces', serif; font-weight: 900; font-size: 60px; display: grid; place-items: center; }
+  .passo h3 { font-family: 'Fraunces', serif; font-weight: 700; font-size: 66px; line-height: 1.08; letter-spacing: -0.01em; }
+  .passo h3 em { font-style: normal; color: var(--ouro); }
+  .pontos { position: absolute; left: 0; right: 0; top: 452px; display: flex; justify-content: center; gap: 16px; }
+  .pontos i { width: 16px; height: 16px; border-radius: 8px; background: rgba(245,241,228,.25); transition: none; }
+  .pontos i.on { width: 56px; background: var(--ouro); }
+  #celular { position: absolute; left: 159px; top: 524px; width: 762px; height: 1245px; border-radius: 56px; background: #050807; box-shadow: 0 40px 90px rgba(0,0,0,.55), 0 0 0 3px rgba(143,221,181,.18); }
+  #url { position: absolute; left: 0; right: 0; top: 1806px; text-align: center; font-size: 32px; font-weight: 700; color: var(--menta); letter-spacing: .02em; }
+
+  /* Cena 8: oferta */
+  #c8 { background: radial-gradient(110% 70% at 20% 0%, #1C6A50 0%, var(--verde) 50%, var(--verde-escuro) 100%); color: var(--creme); }
+  #c8 .kicker { position: absolute; left: 96px; top: 470px; font-weight: 800; font-size: 34px; letter-spacing: .18em; color: var(--verde-escuro); background: var(--menta); padding: 14px 26px; border-radius: 40px; }
+  #c8 h2 { position: absolute; left: 96px; right: 60px; top: 580px; font-size: 220px; line-height: .95; color: var(--ouro); }
+  #c8 h2 span { display: block; color: var(--creme); font-size: 150px; }
+  #c8 ul { position: absolute; left: 96px; right: 96px; top: 1150px; list-style: none; }
+  #c8 li { display: flex; align-items: center; gap: 28px; font-size: 48px; font-weight: 700; margin-bottom: 40px; }
+  #c8 li .v { flex: none; width: 64px; height: 64px; border-radius: 50%; background: var(--ouro); color: var(--verde-escuro); display: grid; place-items: center; font-size: 38px; font-weight: 800; }
+
+  /* Cena 9: chamada */
+  #c9 { background: var(--creme); color: var(--tinta); }
+  #c9 h2 { position: absolute; left: 96px; right: 96px; top: 560px; font-size: 124px; }
+  #c9 h2 em { font-style: italic; font-weight: 700; color: #1C6A50; }
+  #c9 p { position: absolute; left: 96px; right: 140px; top: 1080px; font-size: 50px; font-weight: 600; line-height: 1.35; color: #2E4A40; }
+  #c9 .botao { position: absolute; left: 96px; right: 96px; top: 1330px; height: 150px; border-radius: 75px; background: var(--verde); color: var(--creme); display: flex; align-items: center; justify-content: center; gap: 22px; font-size: 48px; font-weight: 800; box-shadow: 0 24px 50px rgba(14,59,46,.35); }
+  #c9 .botao b { color: var(--ouro); }
+</style>
+</head>
+<body>
+
+<div class="cena" id="c1">
+  <div class="selo"></div><div class="selo2"></div>
+  <div class="kicker anim" data-in="0.15">Para fábricas de alimentos</div>
+  <h1 class="serif anim" data-in="0.3">Sua fábrica é <em>fiscalizada pelo IMA?</em></h1>
+  <p class="anim" data-in="0.9">Todo mês, até o <b>dia 10</b>, tem o Relatório de Comercialização para entregar.</p>
+</div>
+
+<div class="cena" id="c2">
+  <h2 class="serif anim" data-in="0.25">Ainda preenche no Word, <em>nota por nota?</em></h2>
+  <ul>
+    <li class="anim" data-in="1.0"><span class="x">✕</span>Horas somando quantidades</li>
+    <li class="anim" data-in="1.6"><span class="x">✕</span>Conversão de unidade para kg</li>
+    <li class="anim" data-in="2.2"><span class="x">✕</span>Risco de multa se atrasar</li>
+  </ul>
+</div>
+
+<div class="cena" id="c3">
+  <div class="barra anim" data-in="0.2"></div>
+  <h2 class="serif anim" data-in="0.3">Relatórios IMA em dia</h2>
+  <p class="anim" data-in="0.8">O relatório pronto em minutos, direto dos XML das suas notas fiscais.</p>
+</div>
+
+<div class="cena" id="c4">
+  <div class="passo" data-passo="0"><div class="num">1</div><h3>Importe os XML das notas do mês</h3></div>
+  <div class="passo" data-passo="1"><div class="num">2</div><h3>As vendas entram sozinhas, <em>já convertidas em kg</em></h3></div>
+  <div class="passo" data-passo="2"><div class="num">3</div><h3>Relatório do mês pronto, <em>com aviso do prazo</em></h3></div>
+  <div class="passo" data-passo="3"><div class="num">4</div><h3>No modelo da Portaria IMA 2.306/2024. <em>É só baixar em Word.</em></h3></div>
+  <div class="pontos"><i></i><i></i><i></i><i></i></div>
+  <div id="celular"></div>
+  <div id="url">relatorios-ima.vercel.app</div>
+</div>
+
+<div class="cena" id="c8">
+  <div class="kicker anim" data-in="0.3">OFERTA DE LANÇAMENTO</div>
+  <h2 class="serif anim" data-in="0.45">1 mês <span>grátis</span></h2>
+  <ul>
+    <li class="anim" data-in="1.2"><span class="v">✓</span>Só 3 vagas para fábricas de BH</li>
+    <li class="anim" data-in="1.8"><span class="v">✓</span>Depois, R$ 297 por mês</li>
+    <li class="anim" data-in="2.4"><span class="v">✓</span>Atendimento remoto, sem complicação</li>
+  </ul>
+</div>
+
+<div class="cena" id="c9">
+  <h2 class="serif anim" data-in="0.3">Quer testar com as suas <em>próprias notas?</em></h2>
+  <p class="anim" data-in="0.9">Responda esta mensagem que eu configuro para você.</p>
+  <div class="botao anim" data-in="1.5"><span>→</span> relatorios-ima.vercel.app</div>
+</div>
+
+<script>
+  // Linha do tempo (segundos). Mantida em sincronia com montar.sh.
+  const CENAS = [
+    ['c1', 0.0], ['c2', 4.0], ['c3', 8.5], ['c4', 11.5], ['c8', 29.25], ['c9', 34.5]
+  ];
+  const PASSOS = [11.5, 15.9, 20.75, 24.4];
+  const FIM_PASSOS = 29.25;
+  const CEL_ENTRA = 11.9, CEL_SAI = 28.85;
+  const WIPE = 0.55;
+
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  const easeOut = (x) => 1 - Math.pow(1 - clamp(x), 3);
+  const easeInOut = (x) => { x = clamp(x); return x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2; };
+
+  function render(t) {
+    CENAS.forEach(([id, ini], i) => {
+      const el = document.getElementById(id);
+      const fim = i + 1 < CENAS.length ? CENAS[i + 1][1] + WIPE : 1e9;
+      if (t < ini || t > fim) { el.style.display = 'none'; return; }
+      el.style.display = 'block';
+      el.style.zIndex = i + 1;
+      const local = t - ini;
+      // entrada: cortina subindo de baixo, com cantos arredondados
+      if (i > 0) {
+        const p = easeInOut(local / WIPE);
+        el.style.clipPath = `inset(${(1 - p) * 100}% 0 0 0 round ${(1 - p) * 120}px ${(1 - p) * 120}px 0 0)`;
+      } else el.style.clipPath = 'none';
+      el.querySelectorAll('.anim').forEach((a) => {
+        const p = easeOut((local - parseFloat(a.dataset.in)) / 0.6);
+        a.style.opacity = p;
+        a.style.transform = `translateY(${(1 - p) * 70}px)`;
+      });
+    });
+
+    // passos
+    PASSOS.forEach((ini, k) => {
+      const el = document.querySelector(`.passo[data-passo="${k}"]`);
+      const fim = k + 1 < PASSOS.length ? PASSOS[k + 1] : FIM_PASSOS;
+      const pin = easeOut((t - ini - (k === 0 ? 0.3 : 0)) / 0.5);
+      const pout = k + 1 < PASSOS.length ? easeInOut((t - fim + 0.25) / 0.35) : easeInOut((t - CEL_SAI) / 0.4);
+      el.style.opacity = pin * (1 - pout);
+      el.style.transform = `translateX(${(1 - pin) * 80 - pout * 80}px)`;
+    });
+    const atual = PASSOS.filter((p) => t >= p).length - 1;
+    document.querySelectorAll('.pontos i').forEach((d, k) => d.classList.toggle('on', k === atual));
+    const pontos = document.querySelector('.pontos');
+    pontos.style.opacity = easeOut((t - 12.0) / 0.5) * (1 - easeInOut((t - CEL_SAI) / 0.4));
+
+    // celular (mesma curva usada no overlay do ffmpeg)
+    const cel = document.getElementById('celular');
+    const e = easeOut((t - CEL_ENTRA) / 0.6);
+    const s = clamp((t - CEL_SAI) / 0.4);
+    cel.style.transform = `translateY(${(1 - e) * 160}px)`;
+    cel.style.opacity = clamp((t - CEL_ENTRA) / 0.4) * (1 - s);
+    document.getElementById('url').style.opacity = cel.style.opacity;
+  }
+  window.render = render;
+</script>
+</body>
+</html>

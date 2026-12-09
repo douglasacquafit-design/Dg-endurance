@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const [APP, OUT] = process.argv.slice(2).map((p) => path.resolve(p));
 const FPS = 30;
-const SEG = [4.0, 4.85, 3.65, 4.85]; // duração de cada passo no vídeo
+const SEG = [4.0, 4.35, 4.15, 4.85]; // duração de cada passo no vídeo
 
 const FAKE_SB = `window.supabase={createClient(){const ok=()=>Promise.resolve({data:null,error:null});
  const q=()=>{const b={select:()=>b,eq:()=>b,order:()=>ok(),maybeSingle:ok,upsert:ok,then:(r)=>ok().then(r)};return b};
@@ -73,10 +73,14 @@ function notas() {
   const topoLista = await page.evaluate(() => { const e = document.querySelector('#mesV'); return e.getBoundingClientRect().top + scrollY - 40 });
   const f2 = Math.round(SEG[1] * FPS);
   for (let i = 0; i < f2; i++) { await rolar(topoLista + 1500 * ease(i / (f2 - 1))); await shot(); }
-  // Passo 3: relatório do mês
+  // Passo 3: relatório do mês, trocando para toneladas
   await aba('rel'); await page.waitForTimeout(200);
   const f3 = Math.round(SEG[2] * FPS);
-  for (let i = 0; i < f3; i++) { await shot(); }
+  for (let i = 0; i < f3; i++) {
+    if (i === 30) await toque('#unRel', .9);
+    if (i === 45) { await toque('#unRel', 0); await page.selectOption('#unRel', 't'); await page.waitForTimeout(100); }
+    await shot();
+  }
   // Passo 4: modelo da Portaria rolando (tabela reduzida para caber na largura, como uma página)
   await page.evaluate(() => { const s = document.querySelector('.scroll'), t = s.querySelector('table'); t.style.zoom = Math.min(1, s.clientWidth / t.scrollWidth); });
   const topoDoc = await page.evaluate(() => { const e = document.querySelector('.scroll table'); return e.getBoundingClientRect().top + scrollY - 10 });

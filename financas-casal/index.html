@@ -60,6 +60,16 @@
 
       <div class="acerto" id="acerto">🤝 Tudo certo entre vocês!</div>
 
+      <div class="secao-titulo"><h2>Rendas do mês</h2><button class="link" id="addRenda">＋ renda</button></div>
+      <div class="cartao rendas">
+        <div class="rendas-top">
+          <div><small>📌 Fixas</small><b id="rFixa">R$ 0</b></div>
+          <div><small>🎲 Variáveis</small><b id="rVar">R$ 0</b></div>
+        </div>
+        <div class="barra2"><i class="fix" id="rBarFixa"></i><i class="var" id="rBarVar"></i></div>
+        <ul class="lista-fixas" id="listaFixas"></ul>
+      </div>
+
       <div class="secao-titulo"><h2>Para onde foi</h2></div>
       <div class="cats-rapidas" id="topCats"></div>
 
@@ -73,6 +83,8 @@
         <button class="chip ativo" data-f="todos">Todos</button>
         <button class="chip" data-f="gasto">Gastos</button>
         <button class="chip" data-f="receita">Entradas</button>
+        <button class="chip" data-f="fixa">📌 Fixas</button>
+        <button class="chip" data-f="variavel">🎲 Variáveis</button>
         <button class="chip" data-f="a" id="fA">A</button>
         <button class="chip" data-f="b" id="fB">B</button>
       </div>
@@ -91,9 +103,17 @@
         <ul class="legenda" id="legenda"></ul>
       </div>
       <div class="cartao">
+        <h2>Entradas: fixas × variáveis</h2>
+        <div class="rendas-top rel">
+          <div><small>📌 Fixas no mês</small><b id="relFixa">R$ 0</b></div>
+          <div><small>🎲 Variáveis no mês</small><b id="relVar">R$ 0</b></div>
+        </div>
+        <p class="ajuda" id="relRendaTexto"></p>
+      </div>
+      <div class="cartao">
         <h2>Últimos 6 meses</h2>
         <div class="barras" id="barras6"></div>
-        <div class="leg-barras"><span><i class="q rec"></i>Entradas</span><span><i class="q gas"></i>Gastos</span></div>
+        <div class="leg-barras"><span><i class="q fix"></i>Renda fixa</span><span><i class="q var"></i>Renda variável</span><span><i class="q gas"></i>Gastos</span></div>
       </div>
     </section>
 
@@ -156,6 +176,10 @@
       </div>
       <input id="inData" class="campo data" type="date">
     </div>
+    <div class="seg largo hidden" id="segRenda">
+      <button data-r="fixa">📌 Renda fixa (todo mês)</button><button data-r="variavel" class="ativo">🎲 Renda variável</button>
+    </div>
+    <p class="ajuda nota-fixa hidden" id="notaFixa">📌 Repete sozinha todo mês. Se mudar o valor na entrada mais recente, ele passa a valer para os próximos meses.</p>
     <div class="seg largo" id="segDiv">
       <button data-d="casal" class="ativo">👫 Do casal (dividir)</button><button data-d="individual">🙋 Só de quem pagou</button>
     </div>

@@ -65,10 +65,14 @@
 
   // ---------- Cálculos ----------
   function resumo(ym) {
-    const doMes = itens.filter((i) => i.data.startsWith(ym));
-    const r = { itens: doMes, receitas: 0, gastos: 0, pagoA: 0, pagoB: 0, casalA: 0, casalB: 0, cats: {} };
+    const doMes = itens.filter((i) => !i.ign && i.data.startsWith(ym));
+    const r = { itens: doMes, receitas: 0, rFixa: 0, rVar: 0, gastos: 0, pagoA: 0, pagoB: 0, casalA: 0, casalB: 0, cats: {} };
     for (const i of doMes) {
-      if (i.tipo === 'receita') { r.receitas += i.valor; continue; }
+      if (i.tipo === 'receita') {
+        r.receitas += i.valor;
+        if (i.renda === 'fixa') r.rFixa += i.valor; else r.rVar += i.valor;
+        continue;
+      }
       r.gastos += i.valor;
       r[i.quem === 'b' ? 'pagoB' : 'pagoA'] += i.valor;
       if (i.divisao === 'casal') r[i.quem === 'b' ? 'casalB' : 'casalA'] += i.valor;
@@ -78,6 +82,39 @@
     // Acerto: despesas do casal são divididas meio a meio
     r.acerto = (r.casalA - r.casalB) / 2; // >0: B deve para A
     return r;
+  }
+
+  // ---------- Rendas fixas: repetem sozinhas todo mês ----------
+  // Cada renda fixa pertence a uma "série" (id da primeira ocorrência). Os meses seguintes
+  // ganham o id determinístico fx-<série>-<AAAA-MM>, então os dois celulares geram o mesmo
+  // lançamento sem duplicar. A ocorrência mais recente define o valor dos próximos meses.
+  function ultimoDia(ym) { const [y, m] = ym.split('-').map(Number); return new Date(y, m, 0).getDate(); }
+  function gerarFixas() {
+    const ate = hojeISO().slice(0, 7);
+    const series = {};
+    for (const i of itens) if (i.tipo === 'receita' && i.serie) (series[i.serie] ||= []).push(i);
+    const ids = new Set(itens.map((i) => i.id));
+    let novos = 0;
+    for (const [serie, occ] of Object.entries(series)) {
+      occ.sort((a, b) => a.data.localeCompare(b.data));
+      const ultima = occ[occ.length - 1];
+      if (ultima.fim || ultima.renda !== 'fixa') continue;
+      const base = [...occ].reverse().find((o) => !o.ign) || ultima;
+      const dia = Number(occ[0].data.slice(8, 10)) || 1;
+      for (let ym = somaMes(ultima.data.slice(0, 7), 1); ym <= ate; ym = somaMes(ym, 1)) {
+        const id = 'fx-' + serie + '-' + ym;
+        if (ids.has(id)) continue;
+        ids.add(id);
+        itens.push({
+          id, tipo: 'receita', valor: base.valor, cat: base.cat, quem: base.quem, divisao: 'individual',
+          data: ym + '-' + String(Math.min(dia, ultimoDia(ym))).padStart(2, '0'), desc: base.desc,
+          criado: new Date().toISOString(), renda: 'fixa', serie, fim: false, ign: false, pend: true,
+        });
+        novos++;
+      }
+    }
+    if (novos) salvarLocal();
+    return novos;
   }
 
   // ---------- Render ----------
@@ -115,6 +152,20 @@
       ? '🤝 Contas do casal equilibradas este mês!'
       : `🤝 Acerto do mês: <b>${esc(nome(ac > 0 ? 'b' : 'a'))}</b> deve <b>${R(Math.abs(ac))}</b> para ${esc(nome(ac > 0 ? 'a' : 'b'))}`;
 
+    // rendas fixas x variáveis
+    $('#rFixa').textContent = R(r.rFixa);
+    $('#rVar').textContent = R(r.rVar);
+    const totR = r.rFixa + r.rVar;
+    $('#rBarFixa').style.width = (totR ? (r.rFixa / totR) * 100 : 0) + '%';
+    $('#rBarVar').style.width = (totR ? (r.rVar / totR) * 100 : 0) + '%';
+    const hoje = hojeISO();
+    const fixas = r.itens.filter((i) => i.tipo === 'receita' && i.renda === 'fixa').sort((a, b) => a.data.localeCompare(b.data));
+    $('#listaFixas').innerHTML = fixas.map((i) => `<li data-id="${esc(i.id)}" class="li-fixa">
+        <span>${CAT[i.cat]?.em || '📌'}</span>
+        <span class="nm">${esc(i.desc || CAT[i.cat]?.nome || 'Renda')} <small>· ${esc(nome(i.quem))} · dia ${Number(i.data.slice(8, 10))}</small></span>
+        ${i.data > hoje ? '<span class="prev">a receber</span>' : ''}<b>${R(i.valor)}</b></li>`).join('')
+      || '<li class="vazio-li"><small>Nenhuma renda fixa ainda. Cadastre salários e outras entradas de todo mês em "＋ renda": elas se repetem sozinhas.</small></li>';
+
     // top categorias
     const top = Object.entries(r.cats).sort((x, y) => y[1] - x[1]);
     $('#topCats').innerHTML = top.length
@@ -137,14 +188,15 @@
     return `<li class="item" data-id="${esc(i.id)}">
       <div class="ic">${c.em}</div>
       <div class="meio"><p class="t">${esc(i.desc || c.nome)}</p>
-        <p class="s"><span class="tag ${i.quem}">${esc(nome(i.quem))}</span> · ${d}${i.tipo === 'gasto' && i.divisao === 'individual' ? ' · individual' : ''}${i.pend ? ' <span class="pend">● não sincronizado</span>' : ''}</p></div>
+        <p class="s"><span class="tag ${i.quem}">${esc(nome(i.quem))}</span> · ${d}${i.tipo === 'gasto' && i.divisao === 'individual' ? ' · individual' : ''}${i.tipo === 'receita' ? ` · <span class="tag ${i.renda === 'fixa' ? 'fixa' : 'variavel'}">${i.renda === 'fixa' ? '📌 fixa' : '🎲 variável'}</span>` : ''}${i.data > hojeISO() && i.renda === 'fixa' ? ' <span class="prev">a receber</span>' : ''}${i.pend ? ' <span class="pend">● não sincronizado</span>' : ''}</p></div>
       <div class="v ${i.tipo}">${i.tipo === 'gasto' ? '−' : '+'} ${R(i.valor)}</div></li>`;
   }
 
   function renderLista(r) {
     const q = $('#busca').value.trim().toLowerCase();
     let lst = r.itens.filter((i) =>
-      (filtro === 'todos' || i.tipo === filtro || i.quem === filtro) &&
+      (filtro === 'todos' || i.tipo === filtro || i.quem === filtro ||
+        (i.tipo === 'receita' && (filtro === 'fixa' ? i.renda === 'fixa' : filtro === 'variavel' && i.renda !== 'fixa'))) &&
       (!q || (i.desc || '').toLowerCase().includes(q) || (CAT[i.cat]?.nome || '').toLowerCase().includes(q)));
     lst.sort(ordenar);
     if (!lst.length) { $('#listaCompleta').innerHTML = '<p class="vazio">Nada por aqui.</p>'; return; }
@@ -158,6 +210,12 @@
   }
 
   function renderRelatorio(r) {
+    $('#relFixa').textContent = R(r.rFixa);
+    $('#relVar').textContent = R(r.rVar);
+    const totR = r.rFixa + r.rVar;
+    $('#relRendaTexto').textContent = !totR ? 'Sem entradas neste mês.'
+      : `${Math.round((r.rFixa / totR) * 100)}% das entradas são fixas. ` +
+        (r.rFixa >= r.gastos ? '✅ A renda fixa sozinha cobre os gastos do mês.' : `⚠️ A renda fixa cobre ${Math.round((r.rFixa / Math.max(r.gastos, 1)) * 100)}% dos gastos: o resto depende da renda variável.`);
     const ent = Object.entries(r.cats).sort((x, y) => y[1] - x[1]);
     const tot = r.gastos;
     $('#donutTotal').textContent = Rc(tot);
@@ -178,7 +236,7 @@
     const dados = meses.map((m) => resumo(m));
     const max = Math.max(1, ...dados.flatMap((d) => [d.receitas, d.gastos]));
     $('#barras6').innerHTML = dados.map((d, k) => `<div class="bgrupo"><div class="bpar">
-      <i class="rec" style="height:${(d.receitas / max) * 100}%" title="${R(d.receitas)}"></i>
+      <span class="stk" style="height:${(d.receitas / max) * 100}%" title="Fixa ${R(d.rFixa)} · Variável ${R(d.rVar)}"><i class="var" style="flex:${d.rVar}"></i><i class="fix" style="flex:${d.rFixa}"></i></span>
       <i class="gas" style="height:${(d.gastos / max) * 100}%" title="${R(d.gastos)}"></i></div>
       <small>${nomeMes(meses[k], true)}</small></div>`).join('');
   }
@@ -218,7 +276,8 @@
   // ---------- Folha de lançamento ----------
   function abrirFolha(item, tipo) {
     editando = item || null;
-    novo = item ? { ...item } : { tipo: tipo || 'gasto', cat: '', quem: cfg.eu, divisao: 'casal', data: mesAtual === hojeISO().slice(0, 7) ? hojeISO() : mesAtual + '-01' };
+    novo = item ? { ...item } : { tipo: tipo || 'gasto', cat: '', quem: cfg.eu, divisao: 'casal', renda: 'variavel', rendaManual: false, data: mesAtual === hojeISO().slice(0, 7) ? hojeISO() : mesAtual + '-01' };
+    if (item) novo.rendaManual = true;
     $('#inValor').value = item ? String(item.valor).replace('.', ',') : '';
     $('#inDesc').value = item?.desc || '';
     $('#inData').value = novo.data;
@@ -226,6 +285,7 @@
     setTipo(novo.tipo, true);
     marcarSeg('#segQuem', 'q', novo.quem);
     marcarSeg('#segDiv', 'd', novo.divisao);
+    setRenda(novo.renda === 'fixa' ? 'fixa' : 'variavel');
     $('#veu').classList.add('aberto'); $('#folha').classList.add('aberta');
     if (!item) setTimeout(() => $('#inValor').focus(), 250);
   }
@@ -235,14 +295,28 @@
     if (!manterCat || !CATS[t].some((c) => c[0] === novo.cat)) novo.cat = CATS[t][0][0];
     $$('.tt').forEach((b) => b.classList.toggle('ativo', b.dataset.tipo === t));
     $('#segDiv').classList.toggle('hidden', t === 'receita');
+    $('#segRenda').classList.toggle('hidden', t !== 'receita');
+    if (t === 'receita' && !novo.rendaManual) setRenda(RENDA_PADRAO[novo.cat] || 'variavel');
+    else setRenda(novo.renda === 'fixa' ? 'fixa' : 'variavel');
     $('#gradeCats').innerHTML = CATS[t].map(([id, em, n]) => `<button class="gc ${id === novo.cat ? 'ativo' : ''}" data-c="${id}"><span class="em">${em}</span>${n}</button>`).join('');
+  }
+  // salário e rendimentos costumam ser fixos; o resto, variável (dá para trocar)
+  const RENDA_PADRAO = { salario: 'fixa', investimento: 'fixa' };
+  function setRenda(r) {
+    novo.renda = r;
+    marcarSeg('#segRenda', 'r', r);
+    $('#notaFixa').classList.toggle('hidden', !(novo.tipo === 'receita' && r === 'fixa'));
   }
   function marcarSeg(sel, attr, v) { $$(sel + ' button').forEach((b) => b.classList.toggle('ativo', b.dataset[attr] === v)); }
 
   $('#fab').onclick = () => abrirFolha();
   $('#veu').onclick = fecharFolha;
   $$('.tt').forEach((b) => (b.onclick = () => setTipo(b.dataset.tipo)));
-  $('#gradeCats').onclick = (e) => { const b = e.target.closest('.gc'); if (!b) return; novo.cat = b.dataset.c; $$('.gc').forEach((x) => x.classList.toggle('ativo', x === b)); };
+  $('#gradeCats').onclick = (e) => { const b = e.target.closest('.gc'); if (!b) return; novo.cat = b.dataset.c; $$('.gc').forEach((x) => x.classList.toggle('ativo', x === b));
+    if (novo.tipo === 'receita' && !novo.rendaManual) setRenda(RENDA_PADRAO[novo.cat] || 'variavel'); };
+  $('#segRenda').onclick = (e) => { const b = e.target.closest('button'); if (b) { novo.rendaManual = true; setRenda(b.dataset.r); } };
+  $('#addRenda').onclick = () => { abrirFolha(null, 'receita'); novo.rendaManual = true; setRenda('fixa'); };
+  $('#listaFixas').onclick = (e) => { const li = e.target.closest('.li-fixa'); if (li) abrirFolha(itens.find((i) => i.id === li.dataset.id)); };
   $('#segQuem').onclick = (e) => { const b = e.target.closest('button'); if (b) { novo.quem = b.dataset.q; marcarSeg('#segQuem', 'q', novo.quem); } };
   $('#segDiv').onclick = (e) => { const b = e.target.closest('button'); if (b) { novo.divisao = b.dataset.d; marcarSeg('#segDiv', 'd', novo.divisao); } };
   $('#inValor').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#inDesc').focus(); });
@@ -263,18 +337,32 @@
       data: $('#inData').value || hojeISO(),
       desc: $('#inDesc').value.trim(),
       criado: editando?.criado || new Date().toISOString(),
+      renda: novo.tipo === 'receita' ? (novo.renda === 'fixa' ? 'fixa' : 'variavel') : '',
+      serie: editando?.serie || '', fim: false, ign: false,
       pend: true,
     };
+    if (reg.renda === 'fixa' && !reg.serie) reg.serie = reg.id; // começa uma nova série mensal
     if (editando) itens = itens.map((i) => (i.id === reg.id ? reg : i)); else itens.push(reg);
     salvarLocal();
     mesAtual = reg.data.slice(0, 7);
     fecharFolha(); render();
     toast(editando ? 'Atualizado ✅' : reg.tipo === 'gasto' ? 'Gasto anotado ✅' : 'Entrada anotada 🎉');
     if (navigator.vibrate) navigator.vibrate(15);
+    gerarFixas(); render();
     sincronizar();
   };
   $('#btnExcluir').onclick = () => {
-    if (!editando || !confirm('Excluir este lançamento?')) return;
+    if (!editando) return;
+    if (editando.serie) {
+      // renda fixa: o lançamento fica marcado como ignorado para não ser recriado
+      if (!confirm('Excluir esta renda fixa deste mês?')) return;
+      const parar = confirm('Parar de repetir esta renda nos próximos meses?\n\nOK = parar de repetir\nCancelar = excluir só deste mês');
+      itens = itens.map((i) => (i.id === editando.id ? { ...i, ign: true, fim: parar, pend: true } : i));
+      salvarLocal(); fecharFolha(); render(); toast(parar ? 'Renda fixa encerrada 📌' : 'Excluída deste mês 🗑️');
+      sincronizar();
+      return;
+    }
+    if (!confirm('Excluir este lançamento?')) return;
     itens = itens.filter((i) => i.id !== editando.id);
     dels.push(editando.id);
     salvarLocal(); fecharFolha(); render(); toast('Excluído 🗑️');
@@ -320,11 +408,12 @@
   };
 
   // ---------- Sincronização (Google Planilhas via Apps Script) ----------
-  let sincronizando = false, ultimaSync = null, erroSync = null;
+  let sincronizando = false, ultimaSync = null, erroSync = null, avisoPlanilha = false;
   function statusSync() {
     const el = $('#syncStatus'); if (!el) return;
     el.textContent = !cfg.url ? 'Sem sincronização: dados só neste celular.'
       : erroSync ? '⚠️ Erro ao sincronizar: ' + erroSync
+      : avisoPlanilha ? '⚠️ Sincroniza, mas a planilha precisa ser atualizada para guardar rendas fixas/variáveis (veja o README).'
       : ultimaSync ? '✅ Sincronizado às ' + ultimaSync.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
       : 'Aguardando sincronização…';
   }
@@ -345,10 +434,14 @@
       // o servidor é a fonte da verdade; mantém só o que mudou localmente durante a chamada
       const enviados = new Set(upserts.map((i) => i.id));
       const pendentesNovos = itens.filter((i) => i.pend && !enviados.has(i.id));
-      itens = j.itens.map(normalizar).concat(pendentesNovos);
+      const locais = Object.fromEntries(itens.map((i) => [i.id, i]));
+      const servidorAntigo = j.itens.length > 0 && !('renda' in j.itens[0]);
+      itens = j.itens.map((i) => normalizar(i, locais[i.id])).concat(pendentesNovos);
+      avisoPlanilha = servidorAntigo && itens.some((i) => i.renda === 'fixa');
       dels = dels.filter((id) => !delsEnviados.includes(id));
       itens = itens.filter((i) => !dels.includes(i.id));
       salvarLocal();
+      if (gerarFixas()) setTimeout(() => sincronizar(), 500);
       ultimaSync = new Date(); erroSync = null; btn.className = 'sync ok';
       if (avisar) toast('Sincronizado 🔄');
       render();
@@ -357,8 +450,16 @@
       if (avisar) toast('Falha ao sincronizar');
     } finally { sincronizando = false; statusSync(); }
   }
-  function normalizar(i) {
+  const bool = (v) => v === true || v === 'TRUE' || v === 'true';
+  function normalizar(i, local) {
+    // planilha antiga (sem as colunas novas): mantém o que este celular sabe
+    const tem = (k) => k in i && i[k] !== undefined;
+    const tipo = i.tipo === 'receita' ? 'receita' : 'gasto';
     return {
+      renda: tipo !== 'receita' ? '' : ((tem('renda') ? i.renda : local?.renda) === 'fixa' ? 'fixa' : 'variavel'),
+      serie: String((tem('serie') ? i.serie : local?.serie) || ''),
+      fim: bool(tem('fim') ? i.fim : local?.fim),
+      ign: bool(tem('ign') ? i.ign : local?.ign),
       id: String(i.id), tipo: i.tipo === 'receita' ? 'receita' : 'gasto', valor: Number(i.valor) || 0,
       cat: i.cat || 'outros', quem: i.quem === 'b' ? 'b' : 'a', divisao: i.divisao === 'individual' ? 'individual' : 'casal',
       data: String(i.data).slice(0, 10), desc: i.desc || '', criado: i.criado || '',
@@ -384,6 +485,7 @@
     } catch { setTimeout(() => toast('Link de conexão inválido'), 300); }
     history.replaceState(null, '', location.pathname + location.search);
   }
+  gerarFixas();
   render();
   if (qs.get('add')) setTimeout(() => abrirFolha(null, qs.get('add') === 'receita' ? 'receita' : 'gasto'), 150);
   if (qs.get('tela')) ir(qs.get('tela'));

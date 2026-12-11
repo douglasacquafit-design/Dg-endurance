@@ -10,7 +10,7 @@
 const CHAVE = 'troque-esta-chave';
 const APP_URL = 'https://ENDERECO-DO-APP/financas-casal/index.html'; // onde o app está publicado
 const ABA = 'Lancamentos';
-const COLS = ['id', 'tipo', 'valor', 'cat', 'quem', 'divisao', 'data', 'desc', 'criado', 'atualizado'];
+const COLS = ['id', 'tipo', 'valor', 'cat', 'quem', 'divisao', 'data', 'desc', 'criado', 'atualizado', 'renda', 'serie', 'fim', 'ign'];
 
 // Funciona colado dentro de uma planilha (Extensões > Apps Script) ou como projeto avulso
 // em script.google.com: nesse caso cria a planilha "Finanças do casal (app)" no seu Drive.
@@ -35,6 +35,8 @@ function aba_() {
     s.getRange('A:A').setNumberFormat('@'); // id como texto
     s.getRange('G:G').setNumberFormat('@'); // data como texto (AAAA-MM-DD)
   }
+  // planilhas criadas antes das colunas novas ganham o cabeçalho completo
+  if (s.getLastColumn() < COLS.length) s.getRange(1, 1, 1, COLS.length).setValues([COLS]);
   return s;
 }
 
@@ -100,10 +102,14 @@ function doGet(e) {
   if (!p.resumo) return json_({ ok: true, itens: itens });
 
   const mes = p.mes || Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM');
-  const r = { ok: true, mes: mes, receitas: 0, gastos: 0, pagoA: 0, pagoB: 0, casalA: 0, casalB: 0, cats: {}, ultimos: [] };
-  const doMes = itens.filter(i => i.data.indexOf(mes) === 0);
+  const r = { ok: true, mes: mes, receitas: 0, rendaFixa: 0, rendaVariavel: 0, gastos: 0, pagoA: 0, pagoB: 0, casalA: 0, casalB: 0, cats: {}, ultimos: [] };
+  const doMes = itens.filter(i => i.data.indexOf(mes) === 0 && !i.ign);
   doMes.forEach(i => {
-    if (i.tipo === 'receita') { r.receitas += i.valor; return; }
+    if (i.tipo === 'receita') {
+      r.receitas += i.valor;
+      if (i.renda === 'fixa') r.rendaFixa += i.valor; else r.rendaVariavel += i.valor;
+      return;
+    }
     r.gastos += i.valor;
     if (i.quem === 'b') r.pagoB += i.valor; else r.pagoA += i.valor;
     if (i.divisao === 'casal') { if (i.quem === 'b') r.casalB += i.valor; else r.casalA += i.valor; }

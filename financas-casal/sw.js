@@ -1,5 +1,5 @@
 // Service worker: o app abre mesmo sem internet
-const CACHE = 'financas-casal-v2';
+const CACHE = 'financas-casal-v3';
 const ARQS = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARQS))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => {

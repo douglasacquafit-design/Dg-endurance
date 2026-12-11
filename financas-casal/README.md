@@ -5,6 +5,7 @@ e sincroniza os dois celulares por uma planilha do Google (de graça).
 
 **O que ele faz**
 - Lança um gasto ou uma entrada em 3 toques (valor → categoria → salvar)
+- **Rendas fixas e variáveis:** marque uma entrada como 📌 fixa (salário, aluguel recebido…) e ela se repete sozinha todo mês; 🎲 variáveis (freelas, extras) são lançadas quando acontecem. A tela inicial mostra quanto entrou de cada tipo e o relatório diz se a renda fixa sozinha cobre os gastos
 - Mostra o saldo do mês, as entradas, os gastos e uma barra de orçamento que muda de cor ao chegar em 80% e ao passar de 100%
 - Mostra quanto cada um pagou e **quem deve quanto para quem** (os gastos "do casal" são divididos meio a meio)
 - Relatório com gráfico por categoria e comparação dos últimos 6 meses
@@ -43,6 +44,8 @@ Na primeira vez, o app abre em **Ajustes**: coloque os nomes, o orçamento mensa
 
 O app sincroniza sozinho ao abrir, ao lançar algo e a cada minuto. Sem internet, os lançamentos ficam marcados como "● não sincronizado" e são enviados quando a conexão voltar. Os lançamentos também ficam visíveis na planilha.
 
+> **Atualização (rendas fixas e variáveis):** quem já tinha a planilha deve trocar a linha `const COLS = ...` pela versão nova do `Code.gs` (com `'renda', 'serie', 'fim', 'ign'` no final) e publicar uma nova versão, como explicado abaixo.
+
 > Se você mudar o código do Apps Script, use **Implantar → Gerenciar implantações → Editar → Nova versão** para manter a mesma URL.
 
 ## 4. Widget na tela inicial 📱
@@ -64,7 +67,7 @@ O app sincroniza sozinho ao abrir, ao lançar algo e a cada minuto. Sem internet
   Troque `.saldo` por `.gastos`, `.receitas`, `.restante`, `.usoPct` ou `.acerto` para mostrar outros números. Configure o toque para abrir o app.
 
 ### Dados que o widget recebe (`?resumo=1`)
-`saldo`, `receitas`, `gastos`, `pagoA`, `pagoB`, `acerto` (positivo = a pessoa 2 deve à pessoa 1), `orcamento`, `restante`, `usoPct`, `cats` e `ultimos`.
+`saldo`, `receitas`, `rendaFixa`, `rendaVariavel`, `gastos`, `pagoA`, `pagoB`, `acerto` (positivo = a pessoa 2 deve à pessoa 1), `orcamento`, `restante`, `usoPct`, `cats` e `ultimos`.
 
 ---
 

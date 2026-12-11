@@ -508,7 +508,7 @@
     sincronizando = true;
     const btn = $('#syncBtn'); btn.className = 'sync girando';
     try {
-      const upserts = itens.filter((i) => i.pend).map(({ pend, ...i }) => i);
+      const upserts = itens.filter((i) => i.pend).map(({ pend, ...i }) => ({ ...i, divisao: empacotar(i) }));
       const delsEnviados = [...dels];
       const res = await fetch(cfg.url, {
         method: 'POST',
@@ -523,7 +523,8 @@
       const locais = Object.fromEntries(itens.map((i) => [i.id, i]));
       const servidorAntigo = j.itens.length > 0 && !('cartao' in j.itens[0]);
       itens = j.itens.map((i) => normalizar(i, locais[i.id])).concat(pendentesNovos);
-      avisoPlanilha = servidorAntigo && itens.some((i) => i.serie);
+      avisoPlanilha = false; // os campos novos viajam dentro de "divisao": qualquer planilha serve
+      void servidorAntigo;
       dels = dels.filter((id) => !delsEnviados.includes(id));
       itens = itens.filter((i) => !dels.includes(i.id));
       salvarLocal();
@@ -536,10 +537,34 @@
       if (avisar) toast('Falha ao sincronizar');
     } finally { sincronizando = false; statusSync(); }
   }
-  const bool = (v) => v === true || v === 'TRUE' || v === 'true';
-  function normalizar(i, local) {
-    // planilha antiga (sem as colunas novas): mantém o que este celular sabe
-    const tem = (k) => k in i && i[k] !== undefined;
+  const bool = (v) => v === true || v === 'TRUE' || v === 'true' || v === '1' || v === 1;
+  // Os campos novos (fixa/variável, série, paga, cartão, até…) também vão dentro da coluna
+  // "divisao" (ex.: "casal|r=fixa|s=cf-aluguel|p=1"). Assim funcionam com qualquer versão
+  // do Apps Script, sem precisar atualizar o código da planilha.
+  const META = { r: 'renda', s: 'serie', p: 'pago', c: 'cartao', a: 'ate', f: 'fim', g: 'ign' };
+  function empacotar(i) {
+    const base = i.tipo === 'receita' ? 'individual' : i.divisao === 'individual' ? 'individual' : 'casal';
+    const partes = [];
+    if (i.renda) partes.push('r=' + i.renda);
+    if (i.serie) partes.push('s=' + i.serie);
+    if (i.pago) partes.push('p=1');
+    if (i.cartao) partes.push('c=1');
+    if (i.ate) partes.push('a=' + i.ate);
+    if (i.fim) partes.push('f=1');
+    if (i.ign) partes.push('g=1');
+    return partes.length ? base + '|' + partes.join('|') : base;
+  }
+  function desempacotar(div) {
+    const [base, ...partes] = String(div || '').split('|');
+    const m = {};
+    partes.forEach((pt) => { const k = pt.indexOf('='); if (k > 0 && META[pt.slice(0, k)]) m[META[pt.slice(0, k)]] = pt.slice(k + 1); });
+    return { base, m, tem: partes.length > 0 };
+  }
+  function normalizar(bruto, local) {
+    const d = desempacotar(bruto.divisao);
+    // prioridade: o que veio dentro de "divisao" > colunas próprias > o que este celular sabe
+    const i = d.tem ? { ...bruto, renda: '', serie: '', pago: false, cartao: false, ate: '', fim: false, ign: false, ...d.m, divisao: d.base } : { ...bruto, divisao: d.base };
+    const tem = (k) => k in i && i[k] !== undefined && (d.tem || i[k] !== '');
     const tipo = i.tipo === 'receita' ? 'receita' : 'gasto';
     return {
       renda: (() => {

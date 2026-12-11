@@ -37,6 +37,7 @@
           <div><span class="seta up">↑</span> Entradas<br><b id="receitas">R$ 0</b></div>
           <div><span class="seta down">↓</span> Gastos<br><b id="gastos">R$ 0</b></div>
         </div>
+        <p class="previsto" id="previsto"></p>
         <div class="orcamento" id="orcamentoBox">
           <div class="orc-top"><span>Orçamento</span><span id="orcTexto"></span></div>
           <div class="barra"><div class="barra-fill" id="orcBarra"></div></div>
@@ -59,6 +60,20 @@
       </div>
 
       <div class="acerto" id="acerto">🤝 Tudo certo entre vocês!</div>
+
+      <div class="secao-titulo"><h2>Contas do mês</h2><button class="link" id="addConta">＋ conta</button></div>
+      <div class="cartao contas">
+        <div class="rendas-top">
+          <div><small>⏰ A pagar</small><b id="cAPagar">R$ 0</b></div>
+          <div><small>✅ Pagas</small><b id="cPagas">R$ 0</b></div>
+        </div>
+        <ul class="lista-contas" id="listaContas"></ul>
+        <details class="no-cartao" id="noCartao">
+          <summary>💳 Assinaturas no cartão <b id="cCartao">R$ 0</b></summary>
+          <p class="ajuda">Já vêm dentro da fatura, por isso não somam nos gastos (senão contariam em dobro).</p>
+          <ul class="lista-contas" id="listaCartao"></ul>
+        </details>
+      </div>
 
       <div class="secao-titulo"><h2>Rendas do mês</h2><button class="link" id="addRenda">＋ renda</button></div>
       <div class="cartao rendas">
@@ -83,8 +98,9 @@
         <button class="chip ativo" data-f="todos">Todos</button>
         <button class="chip" data-f="gasto">Gastos</button>
         <button class="chip" data-f="receita">Entradas</button>
-        <button class="chip" data-f="fixa">📌 Fixas</button>
-        <button class="chip" data-f="variavel">🎲 Variáveis</button>
+        <button class="chip" data-f="contas">🧾 Contas</button>
+        <button class="chip" data-f="fixa">📌 Rendas fixas</button>
+        <button class="chip" data-f="variavel">🎲 Rendas variáveis</button>
         <button class="chip" data-f="a" id="fA">A</button>
         <button class="chip" data-f="b" id="fB">B</button>
       </div>
@@ -178,6 +194,14 @@
     </div>
     <div class="seg largo hidden" id="segRenda">
       <button data-r="fixa">📌 Renda fixa (todo mês)</button><button data-r="variavel" class="ativo">🎲 Renda variável</button>
+    </div>
+    <div class="seg largo hidden" id="segConta">
+      <button data-c="" class="ativo">Avulso</button><button data-c="fixa">📌 Fixo todo mês</button><button data-c="recorrente">🔁 Mensal, valor muda</button>
+    </div>
+    <div class="opcoes-conta hidden" id="opcoesConta">
+      <label class="check"><input type="checkbox" id="inPago"> ✅ Já paguei este mês</label>
+      <label class="check" id="lblCartao"><input type="checkbox" id="inCartao"> 💳 Assinatura cobrada no cartão (já vem na fatura)</label>
+      <label class="ate">Repetir até (opcional) <input type="month" id="inAte" class="campo"></label>
     </div>
     <p class="ajuda nota-fixa hidden" id="notaFixa">📌 Repete sozinha todo mês. Se mudar o valor na entrada mais recente, ele passa a valer para os próximos meses.</p>
     <div class="seg largo" id="segDiv">

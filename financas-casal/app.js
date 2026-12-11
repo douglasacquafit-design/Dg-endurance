@@ -8,7 +8,8 @@
       ['mercado', '🛒', 'Mercado'], ['casa', '🏠', 'Casa'], ['contas', '💡', 'Contas'],
       ['restaurante', '🍔', 'Comida fora'], ['transporte', '🚗', 'Transporte'], ['saude', '❤️', 'Saúde'],
       ['lazer', '🎉', 'Lazer'], ['compras', '🛍️', 'Compras'], ['pets', '🐶', 'Pets'],
-      ['viagem', '✈️', 'Viagem'], ['educacao', '📚', 'Educação'], ['outros', '📦', 'Outros'],
+      ['viagem', '✈️', 'Viagem'], ['educacao', '📚', 'Educação'], ['cartao', '💳', 'Fatura cartão'],
+      ['assinaturas', '📺', 'Assinaturas'], ['outros', '📦', 'Outros'],
     ],
     receita: [
       ['salario', '💼', 'Salário'], ['extra', '💰', 'Extra'], ['investimento', '📈', 'Rendimento'],
@@ -66,8 +67,11 @@
   // ---------- Cálculos ----------
   function resumo(ym) {
     const doMes = itens.filter((i) => !i.ign && i.data.startsWith(ym));
-    const r = { itens: doMes, receitas: 0, rFixa: 0, rVar: 0, gastos: 0, pagoA: 0, pagoB: 0, casalA: 0, casalB: 0, cats: {} };
+    const r = { itens: doMes, receitas: 0, rFixa: 0, rVar: 0, gastos: 0, aPagar: 0, pagas: 0, noCartao: 0, pagoA: 0, pagoB: 0, casalA: 0, casalB: 0, cats: {} };
     for (const i of doMes) {
+      if (i.tipo === 'gasto' && i.cartao) { r.noCartao += i.valor; continue; } // já está na fatura
+      if (ehConta(i) && !i.pago) { r.aPagar += i.valor; continue; }           // ainda não saiu do bolso
+      if (ehConta(i)) r.pagas += i.valor;
       if (i.tipo === 'receita') {
         r.receitas += i.valor;
         if (i.renda === 'fixa') r.rFixa += i.valor; else r.rVar += i.valor;
@@ -79,6 +83,7 @@
       r.cats[i.cat] = (r.cats[i.cat] || 0) + i.valor;
     }
     r.saldo = r.receitas - r.gastos;
+    r.previsto = r.saldo - r.aPagar;
     // Acerto: despesas do casal são divididas meio a meio
     r.acerto = (r.casalA - r.casalB) / 2; // >0: B deve para A
     return r;
@@ -88,27 +93,30 @@
   // Cada renda fixa pertence a uma "série" (id da primeira ocorrência). Os meses seguintes
   // ganham o id determinístico fx-<série>-<AAAA-MM>, então os dois celulares geram o mesmo
   // lançamento sem duplicar. A ocorrência mais recente define o valor dos próximos meses.
+  const ehConta = (i) => i.tipo === 'gasto' && (i.renda === 'fixa' || i.renda === 'recorrente');
   function ultimoDia(ym) { const [y, m] = ym.split('-').map(Number); return new Date(y, m, 0).getDate(); }
   function gerarFixas() {
     const ate = hojeISO().slice(0, 7);
     const series = {};
-    for (const i of itens) if (i.tipo === 'receita' && i.serie) (series[i.serie] ||= []).push(i);
+    for (const i of itens) if (i.serie) (series[i.serie] ||= []).push(i);
     const ids = new Set(itens.map((i) => i.id));
     let novos = 0;
     for (const [serie, occ] of Object.entries(series)) {
       occ.sort((a, b) => a.data.localeCompare(b.data));
       const ultima = occ[occ.length - 1];
-      if (ultima.fim || ultima.renda !== 'fixa') continue;
+      if (ultima.fim || !(ultima.renda === 'fixa' || ultima.renda === 'recorrente')) continue;
       const base = [...occ].reverse().find((o) => !o.ign) || ultima;
       const dia = Number(occ[0].data.slice(8, 10)) || 1;
-      for (let ym = somaMes(ultima.data.slice(0, 7), 1); ym <= ate; ym = somaMes(ym, 1)) {
+      const limite = base.ate && base.ate < ate ? base.ate : ate; // "repetir até"
+      for (let ym = somaMes(ultima.data.slice(0, 7), 1); ym <= limite; ym = somaMes(ym, 1)) {
         const id = 'fx-' + serie + '-' + ym;
         if (ids.has(id)) continue;
         ids.add(id);
         itens.push({
-          id, tipo: 'receita', valor: base.valor, cat: base.cat, quem: base.quem, divisao: 'individual',
+          id, tipo: base.tipo, valor: base.valor, cat: base.cat, quem: base.quem, divisao: base.divisao,
           data: ym + '-' + String(Math.min(dia, ultimoDia(ym))).padStart(2, '0'), desc: base.desc,
-          criado: new Date().toISOString(), renda: 'fixa', serie, fim: false, ign: false, pend: true,
+          criado: new Date().toISOString(), renda: base.renda, serie, fim: false, ign: false,
+          pago: false, cartao: !!base.cartao, ate: base.ate || '', pend: true,
         });
         novos++;
       }
@@ -152,6 +160,10 @@
       ? '🤝 Contas do casal equilibradas este mês!'
       : `🤝 Acerto do mês: <b>${esc(nome(ac > 0 ? 'b' : 'a'))}</b> deve <b>${R(Math.abs(ac))}</b> para ${esc(nome(ac > 0 ? 'a' : 'b'))}`;
 
+    $('#previsto').innerHTML = r.aPagar > 0
+      ? `Previsto no fim do mês: <b>${R(r.previsto)}</b> (faltam ${R(r.aPagar)} em contas)` : '';
+    renderContas(r);
+
     // rendas fixas x variáveis
     $('#rFixa').textContent = R(r.rFixa);
     $('#rVar').textContent = R(r.rVar);
@@ -180,6 +192,47 @@
     renderRelatorio(r);
   }
 
+  function statusConta(i) {
+    if (i.cartao) return '<span class="st info">💳 no cartão</span>';
+    if (i.pago) return '<span class="st ok">paga</span>';
+    if (!i.valor) return '<span class="st hoje">informar valor</span>';
+    const dias = Math.round((new Date(i.data + 'T12:00') - new Date(hojeISO() + 'T12:00')) / 864e5);
+    if (dias < 0) return `<span class="st atraso">atrasada ${-dias}d</span>`;
+    if (dias === 0) return '<span class="st hoje">vence hoje</span>';
+    if (dias <= 5) return `<span class="st breve">vence em ${dias}d</span>`;
+    return '';
+  }
+  function contaLi(i) {
+    const c = CAT[i.cat] || { em: '📦' };
+    return `<li class="${i.pago ? 'paga' : ''}" data-id="${esc(i.id)}">
+      ${i.cartao ? `<span style="font-size:20px">${c.em}</span>` : `<button class="ck" data-acao="pagar" aria-label="Marcar como paga">✓</button>`}
+      <div class="nm" data-acao="abrir"><span>${esc(i.desc || c.nome)}</span>
+        <small>${c.em} dia ${Number(i.data.slice(8, 10))} · ${esc(nome(i.quem))}${i.renda === 'recorrente' ? ' · 🔁' : ''}</small>${statusConta(i)}</div>
+      <b data-acao="abrir">${i.valor ? R(i.valor) : '—'}</b></li>`;
+  }
+  function renderContas(r) {
+    const contas = r.itens.filter((i) => ehConta(i) && !i.cartao).sort((a, b) => (a.pago - b.pago) || a.data.localeCompare(b.data));
+    const cart = r.itens.filter((i) => i.tipo === 'gasto' && i.cartao).sort((a, b) => a.desc.localeCompare(b.desc));
+    $('#cAPagar').textContent = R(r.aPagar);
+    $('#cPagas').textContent = R(r.pagas);
+    $('#cCartao').textContent = R(r.noCartao) + '/mês';
+    $('#listaContas').innerHTML = contas.map(contaLi).join('')
+      || '<li><small class="ajuda">Nenhuma conta fixa neste mês. Cadastre aluguel, prestações e faturas em "＋ conta": elas se repetem sozinhas.</small></li>';
+    $('#listaCartao').innerHTML = cart.map(contaLi).join('');
+    $('#noCartao').classList.toggle('hidden', !cart.length);
+  }
+  function cliqueConta(e) {
+    const li = e.target.closest('li[data-id]'); if (!li) return;
+    const i = itens.find((x) => x.id === li.dataset.id); if (!i) return;
+    if (e.target.closest('[data-acao=pagar]')) {
+      if (!i.pago && !i.valor) { abrirFolha(i); toast('Informe o valor desta conta'); return; }
+      itens = itens.map((x) => (x.id === i.id ? { ...x, pago: !x.pago, pend: true } : x));
+      salvarLocal(); render(); toast(i.pago ? 'Marcada como não paga' : 'Conta paga ✅');
+      if (navigator.vibrate) navigator.vibrate(15);
+      sincronizar();
+    } else abrirFolha(i);
+  }
+
   const ordenar = (a, b) => (b.data + (b.criado || '')).localeCompare(a.data + (a.criado || ''));
 
   function itemHTML(i) {
@@ -188,7 +241,7 @@
     return `<li class="item" data-id="${esc(i.id)}">
       <div class="ic">${c.em}</div>
       <div class="meio"><p class="t">${esc(i.desc || c.nome)}</p>
-        <p class="s"><span class="tag ${i.quem}">${esc(nome(i.quem))}</span> · ${d}${i.tipo === 'gasto' && i.divisao === 'individual' ? ' · individual' : ''}${i.tipo === 'receita' ? ` · <span class="tag ${i.renda === 'fixa' ? 'fixa' : 'variavel'}">${i.renda === 'fixa' ? '📌 fixa' : '🎲 variável'}</span>` : ''}${i.data > hojeISO() && i.renda === 'fixa' ? ' <span class="prev">a receber</span>' : ''}${i.pend ? ' <span class="pend">● não sincronizado</span>' : ''}</p></div>
+        <p class="s"><span class="tag ${i.quem}">${esc(nome(i.quem))}</span> · ${d}${i.tipo === 'gasto' && i.divisao === 'individual' ? ' · individual' : ''}${i.tipo === 'receita' ? ` · <span class="tag ${i.renda === 'fixa' ? 'fixa' : 'variavel'}">${i.renda === 'fixa' ? '📌 fixa' : '🎲 variável'}</span>` : ''}${i.data > hojeISO() && i.renda === 'fixa' && i.tipo === 'receita' ? ' <span class="prev">a receber</span>' : ''}${ehConta(i) || i.cartao ? ' · <span class="tag conta">' + (i.cartao ? '💳 cartão' : i.pago ? '✅ paga' : '⏰ a pagar') + '</span>' : ''}${i.pend ? ' <span class="pend">● não sincronizado</span>' : ''}</p></div>
       <div class="v ${i.tipo}">${i.tipo === 'gasto' ? '−' : '+'} ${R(i.valor)}</div></li>`;
   }
 
@@ -196,6 +249,7 @@
     const q = $('#busca').value.trim().toLowerCase();
     let lst = r.itens.filter((i) =>
       (filtro === 'todos' || i.tipo === filtro || i.quem === filtro ||
+        (filtro === 'contas' && (ehConta(i) || i.cartao)) ||
         (i.tipo === 'receita' && (filtro === 'fixa' ? i.renda === 'fixa' : filtro === 'variavel' && i.renda !== 'fixa'))) &&
       (!q || (i.desc || '').toLowerCase().includes(q) || (CAT[i.cat]?.nome || '').toLowerCase().includes(q)));
     lst.sort(ordenar);
@@ -285,7 +339,10 @@
     setTipo(novo.tipo, true);
     marcarSeg('#segQuem', 'q', novo.quem);
     marcarSeg('#segDiv', 'd', novo.divisao);
-    setRenda(novo.renda === 'fixa' ? 'fixa' : 'variavel');
+    if (novo.tipo === 'receita') setRenda(novo.renda === 'fixa' ? 'fixa' : 'variavel'); else setConta(ehConta(novo) ? novo.renda : '');
+    $('#inPago').checked = !!novo.pago;
+    $('#inCartao').checked = !!novo.cartao;
+    $('#inAte').value = novo.ate || '';
     $('#veu').classList.add('aberto'); $('#folha').classList.add('aberta');
     if (!item) setTimeout(() => $('#inValor').focus(), 250);
   }
@@ -296,8 +353,10 @@
     $$('.tt').forEach((b) => b.classList.toggle('ativo', b.dataset.tipo === t));
     $('#segDiv').classList.toggle('hidden', t === 'receita');
     $('#segRenda').classList.toggle('hidden', t !== 'receita');
-    if (t === 'receita' && !novo.rendaManual) setRenda(RENDA_PADRAO[novo.cat] || 'variavel');
-    else setRenda(novo.renda === 'fixa' ? 'fixa' : 'variavel');
+    $('#segConta').classList.toggle('hidden', t !== 'gasto');
+    if (t === 'receita') {
+      if (!novo.rendaManual) setRenda(RENDA_PADRAO[novo.cat] || 'variavel'); else setRenda(novo.renda === 'fixa' ? 'fixa' : 'variavel');
+    } else setConta(ehConta(novo) ? novo.renda : '');
     $('#gradeCats').innerHTML = CATS[t].map(([id, em, n]) => `<button class="gc ${id === novo.cat ? 'ativo' : ''}" data-c="${id}"><span class="em">${em}</span>${n}</button>`).join('');
   }
   // salário e rendimentos costumam ser fixos; o resto, variável (dá para trocar)
@@ -306,6 +365,23 @@
     novo.renda = r;
     marcarSeg('#segRenda', 'r', r);
     $('#notaFixa').classList.toggle('hidden', !(novo.tipo === 'receita' && r === 'fixa'));
+    $('#notaFixa').textContent = '📌 Repete sozinha todo mês. Se mudar o valor na entrada mais recente, ele passa a valer para os próximos meses.';
+    $('#opcoesConta').classList.toggle('hidden', !(novo.tipo === 'receita' && r === 'fixa'));
+    $('#inPago').parentElement.classList.add('hidden');
+    $('#lblCartao').classList.add('hidden');
+  }
+  // gasto: '' avulso | 'fixa' (mesmo valor todo mês) | 'recorrente' (todo mês, valor muda)
+  function setConta(c) {
+    novo.renda = c;
+    marcarSeg('#segConta', 'c', c);
+    const rep = c === 'fixa' || c === 'recorrente';
+    $('#opcoesConta').classList.toggle('hidden', !rep);
+    $('#inPago').parentElement.classList.toggle('hidden', !rep);
+    $('#lblCartao').classList.toggle('hidden', !rep);
+    $('#notaFixa').classList.toggle('hidden', !rep);
+    $('#notaFixa').textContent = c === 'recorrente'
+      ? '🔁 Aparece todo mês como "a pagar" com o último valor; ajuste o valor quando a conta chegar.'
+      : '📌 Aparece todo mês como "a pagar". Toque em ✓ na tela inicial quando pagar.';
   }
   function marcarSeg(sel, attr, v) { $$(sel + ' button').forEach((b) => b.classList.toggle('ativo', b.dataset[attr] === v)); }
 
@@ -314,6 +390,10 @@
   $$('.tt').forEach((b) => (b.onclick = () => setTipo(b.dataset.tipo)));
   $('#gradeCats').onclick = (e) => { const b = e.target.closest('.gc'); if (!b) return; novo.cat = b.dataset.c; $$('.gc').forEach((x) => x.classList.toggle('ativo', x === b));
     if (novo.tipo === 'receita' && !novo.rendaManual) setRenda(RENDA_PADRAO[novo.cat] || 'variavel'); };
+  $('#segConta').onclick = (e) => { const b = e.target.closest('button'); if (b) setConta(b.dataset.c); };
+  $('#addConta').onclick = () => { abrirFolha(null, 'gasto'); setConta('fixa'); };
+  $('#listaContas').onclick = cliqueConta;
+  $('#listaCartao').onclick = cliqueConta;
   $('#segRenda').onclick = (e) => { const b = e.target.closest('button'); if (b) { novo.rendaManual = true; setRenda(b.dataset.r); } };
   $('#addRenda').onclick = () => { abrirFolha(null, 'receita'); novo.rendaManual = true; setRenda('fixa'); };
   $('#listaFixas').onclick = (e) => { const li = e.target.closest('.li-fixa'); if (li) abrirFolha(itens.find((i) => i.id === li.dataset.id)); };
@@ -329,7 +409,9 @@
 
   $('#btnSalvar').onclick = () => {
     const valor = parseValor($('#inValor').value);
-    if (valor <= 0) { toast('Informe um valor 💸'); $('#inValor').focus(); return; }
+    const contaSemValor = novo.tipo === 'gasto' && novo.renda === 'recorrente' && !$('#inPago').checked;
+    if (valor <= 0 && !contaSemValor) { toast('Informe um valor 💸'); $('#inValor').focus(); return; }
+    const repete = novo.renda === 'fixa' || novo.renda === 'recorrente';
     const reg = {
       id: editando?.id || uid(),
       tipo: novo.tipo, valor, cat: novo.cat, quem: novo.quem,
@@ -337,11 +419,14 @@
       data: $('#inData').value || hojeISO(),
       desc: $('#inDesc').value.trim(),
       criado: editando?.criado || new Date().toISOString(),
-      renda: novo.tipo === 'receita' ? (novo.renda === 'fixa' ? 'fixa' : 'variavel') : '',
+      renda: novo.tipo === 'receita' ? (novo.renda === 'fixa' ? 'fixa' : 'variavel') : (repete ? novo.renda : ''),
       serie: editando?.serie || '', fim: false, ign: false,
+      pago: novo.tipo === 'gasto' && repete ? $('#inPago').checked : false,
+      cartao: novo.tipo === 'gasto' && repete ? $('#inCartao').checked : false,
+      ate: repete ? $('#inAte').value : '',
       pend: true,
     };
-    if (reg.renda === 'fixa' && !reg.serie) reg.serie = reg.id; // começa uma nova série mensal
+    if (repete && !reg.serie) reg.serie = reg.id; // começa uma nova série mensal
     if (editando) itens = itens.map((i) => (i.id === reg.id ? reg : i)); else itens.push(reg);
     salvarLocal();
     mesAtual = reg.data.slice(0, 7);
@@ -355,10 +440,10 @@
     if (!editando) return;
     if (editando.serie) {
       // renda fixa: o lançamento fica marcado como ignorado para não ser recriado
-      if (!confirm('Excluir esta renda fixa deste mês?')) return;
-      const parar = confirm('Parar de repetir esta renda nos próximos meses?\n\nOK = parar de repetir\nCancelar = excluir só deste mês');
+      if (!confirm('Excluir este lançamento deste mês?')) return;
+      const parar = confirm('Parar de repetir nos próximos meses?\n\nOK = parar de repetir\nCancelar = excluir só deste mês');
       itens = itens.map((i) => (i.id === editando.id ? { ...i, ign: true, fim: parar, pend: true } : i));
-      salvarLocal(); fecharFolha(); render(); toast(parar ? 'Renda fixa encerrada 📌' : 'Excluída deste mês 🗑️');
+      salvarLocal(); fecharFolha(); render(); toast(parar ? 'Não repete mais 📌' : 'Excluído deste mês 🗑️');
       sincronizar();
       return;
     }
@@ -398,8 +483,9 @@
     try {
       const d = JSON.parse(await f.text());
       const ids = new Set(itens.map((i) => i.id));
-      (d.itens || []).forEach((i) => { if (!ids.has(i.id)) itens.push({ ...i, pend: true }); });
-      salvarLocal(); render(); toast('Backup importado 📥'); sincronizar();
+      let n = 0;
+      (d.itens || []).forEach((i) => { if (!ids.has(String(i.id))) { itens.push({ ...normalizar(i), pend: true }); n++; } });
+      salvarLocal(); gerarFixas(); render(); toast(`${n} lançamentos importados 📥`); sincronizar();
     } catch { toast('Arquivo inválido'); }
   };
   $('#apagarTudo').onclick = () => {
@@ -435,9 +521,9 @@
       const enviados = new Set(upserts.map((i) => i.id));
       const pendentesNovos = itens.filter((i) => i.pend && !enviados.has(i.id));
       const locais = Object.fromEntries(itens.map((i) => [i.id, i]));
-      const servidorAntigo = j.itens.length > 0 && !('renda' in j.itens[0]);
+      const servidorAntigo = j.itens.length > 0 && !('cartao' in j.itens[0]);
       itens = j.itens.map((i) => normalizar(i, locais[i.id])).concat(pendentesNovos);
-      avisoPlanilha = servidorAntigo && itens.some((i) => i.renda === 'fixa');
+      avisoPlanilha = servidorAntigo && itens.some((i) => i.serie);
       dels = dels.filter((id) => !delsEnviados.includes(id));
       itens = itens.filter((i) => !dels.includes(i.id));
       salvarLocal();
@@ -456,7 +542,14 @@
     const tem = (k) => k in i && i[k] !== undefined;
     const tipo = i.tipo === 'receita' ? 'receita' : 'gasto';
     return {
-      renda: tipo !== 'receita' ? '' : ((tem('renda') ? i.renda : local?.renda) === 'fixa' ? 'fixa' : 'variavel'),
+      renda: (() => {
+        const r = tem('renda') ? i.renda : local?.renda;
+        if (tipo === 'receita') return r === 'fixa' ? 'fixa' : 'variavel';
+        return r === 'fixa' || r === 'recorrente' ? r : '';
+      })(),
+      pago: bool(tem('pago') ? i.pago : local?.pago),
+      cartao: bool(tem('cartao') ? i.cartao : local?.cartao),
+      ate: String((tem('ate') ? i.ate : local?.ate) || '').slice(0, 7),
       serie: String((tem('serie') ? i.serie : local?.serie) || ''),
       fim: bool(tem('fim') ? i.fim : local?.fim),
       ign: bool(tem('ign') ? i.ign : local?.ign),

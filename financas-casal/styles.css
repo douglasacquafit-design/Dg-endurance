@@ -180,3 +180,34 @@ input,select{font:inherit;color:var(--txt)}
 #segRenda button.ativo{background:var(--verde);color:#052e1f}
 .nota-fixa{margin:8px 4px 0;font-size:12px}
 .lista-fixas li.vazio-li{cursor:default;border-top:0}
+
+/* contas do mês */
+.previsto{margin:12px 2px 0;font-size:13px;opacity:.95;line-height:1.35}
+.previsto:empty{display:none}
+.previsto b{font-weight:800}
+.contas{padding:14px}
+.lista-contas{list-style:none;margin:10px 0 0;padding:0}
+.lista-contas li{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid var(--linha);font-size:13px}
+.lista-contas .nm{flex:1;min-width:0;cursor:pointer}
+.lista-contas .nm>span:first-child{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.lista-contas .nm small{color:var(--mut)}
+.lista-contas b{white-space:nowrap;cursor:pointer}
+.lista-contas li.paga .nm>span:first-child,.lista-contas li.paga b{opacity:.55;text-decoration:line-through}
+.ck{width:30px;height:30px;flex:0 0 auto;border-radius:50%;border:2px solid rgba(255,255,255,.3);display:grid;place-items:center;font-size:15px;color:transparent}
+.paga .ck{background:var(--verde);border-color:var(--verde);color:#052e1f}
+.st{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px;margin-left:4px}
+.st.atraso{background:rgba(248,113,113,.2);color:var(--verm)} .st.hoje{background:rgba(251,191,36,.25);color:var(--amar)}
+.st.breve{background:rgba(251,191,36,.12);color:var(--amar)} .st.ok{background:rgba(52,211,153,.15);color:var(--verde)}
+.st.info{background:rgba(139,92,246,.22);color:#c4b5fd}
+.no-cartao{margin-top:12px;background:var(--card2);border-radius:14px;padding:10px 12px}
+.no-cartao summary{cursor:pointer;font-size:14px;display:flex;justify-content:space-between;list-style:none}
+.no-cartao summary::-webkit-details-marker{display:none}
+.no-cartao .ajuda{font-size:12px;margin:8px 0 0}
+#segConta button{font-size:12px;padding:8px 6px}
+#segConta button.ativo{background:var(--lilas)}
+.opcoes-conta{background:var(--card);border-radius:14px;padding:10px 12px;margin-top:10px}
+.opcoes-conta .check{display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 0}
+.opcoes-conta .check input{width:20px;height:20px;accent-color:var(--verde)}
+.opcoes-conta .ate{display:block;font-size:12px;color:var(--mut);margin-top:6px}
+.opcoes-conta .ate input{margin-top:4px;padding:9px 12px}
+.tag.conta{background:rgba(139,92,246,.22);color:#c4b5fd}

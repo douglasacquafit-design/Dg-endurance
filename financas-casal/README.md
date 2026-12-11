@@ -5,6 +5,7 @@ e sincroniza os dois celulares por uma planilha do Google (de graça).
 
 **O que ele faz**
 - Lança um gasto ou uma entrada em 3 toques (valor → categoria → salvar)
+- **Contas do mês:** cadastre contas 📌 fixas (aluguel, prestações, convênio) e 🔁 mensais de valor variável (faturas, luz). Elas aparecem todo mês como "a pagar", com aviso de vencimento e atraso; um toque no ✓ marca como paga. O saldo mostra quanto vai sobrar no fim do mês depois das contas. Assinaturas cobradas no cartão ficam numa lista à parte e não somam nos gastos, porque já estão dentro da fatura. Cada conta pode ter um mês final ("repetir até").
 - **Rendas fixas e variáveis:** marque uma entrada como 📌 fixa (salário, aluguel recebido…) e ela se repete sozinha todo mês; 🎲 variáveis (freelas, extras) são lançadas quando acontecem. A tela inicial mostra quanto entrou de cada tipo e o relatório diz se a renda fixa sozinha cobre os gastos
 - Mostra o saldo do mês, as entradas, os gastos e uma barra de orçamento que muda de cor ao chegar em 80% e ao passar de 100%
 - Mostra quanto cada um pagou e **quem deve quanto para quem** (os gastos "do casal" são divididos meio a meio)
@@ -44,7 +45,7 @@ Na primeira vez, o app abre em **Ajustes**: coloque os nomes, o orçamento mensa
 
 O app sincroniza sozinho ao abrir, ao lançar algo e a cada minuto. Sem internet, os lançamentos ficam marcados como "● não sincronizado" e são enviados quando a conexão voltar. Os lançamentos também ficam visíveis na planilha.
 
-> **Atualização (rendas fixas e variáveis):** quem já tinha a planilha deve trocar a linha `const COLS = ...` pela versão nova do `Code.gs` (com `'renda', 'serie', 'fim', 'ign'` no final) e publicar uma nova versão, como explicado abaixo.
+> **Atualização (contas do mês, rendas fixas e variáveis):** quem já tinha a planilha deve colar o `Code.gs` novo inteiro (mantendo a sua `CHAVE`) e publicar uma nova versão, como explicado abaixo. A partir desta versão as colunas se ajustam sozinhas a campos novos.
 
 > Se você mudar o código do Apps Script, use **Implantar → Gerenciar implantações → Editar → Nova versão** para manter a mesma URL.
 
